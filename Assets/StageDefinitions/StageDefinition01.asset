@@ -1,0 +1,513 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1355faeb5fb7dab2a06d1bf7c4c387e, type: 3}
+  m_Name: StageDefinition01
+  m_EditorClassIdentifier: Assembly-CSharp::StageDefinitionAsset
+  data:
+    stageNumber: 1
+    totalWaveCount: 6
+    midBoss:
+      enabled: 1
+      appearWave: 4
+      bossId: 1
+      hp: 200
+      bulletPatterns:
+      - bulletPatternId: 1
+        hpGaugeNumber: 1
+        hpPercentThreshold: 100
+        movePatternId: 1
+        isSpellCard: 0
+        spellCardName: 
+        spellTimeLimitSeconds: 99
+        spellBonusScore: 100000
+        spellTimeoutHpPercent: 0
+        spellCutInSprite: {fileID: 0}
+        spellCutInFrames: 45
+        spellCutInAlpha: 0.72
+        spellCutInSortingOrder: 1700
+      - bulletPatternId: 2
+        hpGaugeNumber: 1
+        hpPercentThreshold: 60
+        movePatternId: 1
+        isSpellCard: 0
+        spellCardName: 
+        spellTimeLimitSeconds: 99
+        spellBonusScore: 100000
+        spellTimeoutHpPercent: 0
+        spellCutInSprite: {fileID: 0}
+        spellCutInFrames: 45
+        spellCutInAlpha: 0.72
+        spellCutInSortingOrder: 1700
+      - bulletPatternId: 3
+        hpGaugeNumber: 1
+        hpPercentThreshold: 30
+        movePatternId: 2
+        isSpellCard: 1
+        spellCardName: "\u9858\u7B26\u300C\u4E94\u5149\u3068\u84EE\u83EF\u300D"
+        spellTimeLimitSeconds: 99
+        spellBonusScore: 100000
+        spellTimeoutHpPercent: 0
+        spellCutInSprite: {fileID: 0}
+        spellCutInFrames: 45
+        spellCutInAlpha: 0.72
+        spellCutInSortingOrder: 1700
+    boss:
+      enabled: 1
+      appearWave: 0
+      bossId: 1
+      hp: 400
+      bulletPatterns:
+      - bulletPatternId: 4
+        hpGaugeNumber: 1
+        hpPercentThreshold: 100
+        movePatternId: 3
+        isSpellCard: 0
+        spellCardName: 
+        spellTimeLimitSeconds: 99
+        spellBonusScore: 100000
+        spellTimeoutHpPercent: 0
+        spellCutInSprite: {fileID: 0}
+        spellCutInFrames: 45
+        spellCutInAlpha: 0.72
+        spellCutInSortingOrder: 1700
+      - bulletPatternId: 5
+        hpGaugeNumber: 1
+        hpPercentThreshold: 35
+        movePatternId: 2
+        isSpellCard: 1
+        spellCardName: "\u7FBD\u7B26\u300C\u98DB\u3076\u9CE5\u8DE1\u3092\u6FC1\u3059\u300D"
+        spellTimeLimitSeconds: 99
+        spellBonusScore: 150000
+        spellTimeoutHpPercent: 0
+        spellCutInSprite: {fileID: 0}
+        spellCutInFrames: 45
+        spellCutInAlpha: 0.72
+        spellCutInSortingOrder: 1700
+      - bulletPatternId: 6
+        hpGaugeNumber: 2
+        hpPercentThreshold: 100
+        movePatternId: 3
+        isSpellCard: 1
+        spellCardName: "\u821E\u7B26\u300C\u30D6\u30E9\u30C3\u30AF\u30B9\u30EF\u30F3\u300D"
+        spellTimeLimitSeconds: 99
+        spellBonusScore: 200000
+        spellTimeoutHpPercent: 0
+        spellCutInSprite: {fileID: 0}
+        spellCutInFrames: 45
+        spellCutInAlpha: 0.72
+        spellCutInSortingOrder: 1700
+      hpGaugeCount: 2
+    waves:
+    - waveNumber: 1
+      enemies:
+      - enemyId: 1
+        spawnIntervalFrames: 20
+        spawnX: -4
+        spawnY: 5.4
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 20
+        spawnX: -4
+        spawnY: 4.8
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 20
+        spawnX: -4
+        spawnY: 4.2
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 20
+        spawnX: -4
+        spawnY: 3.6
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 120
+        spawnX: 3
+        spawnY: 5.4
+        moveDirection: 8
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 20
+        spawnX: 3
+        spawnY: 4.8
+        moveDirection: 8
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 20
+        spawnX: 3
+        spawnY: 4.2
+        moveDirection: 8
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 20
+        spawnX: 3
+        spawnY: 3.6
+        moveDirection: 8
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+    - waveNumber: 2
+      enemies:
+      - enemyId: 1
+        spawnIntervalFrames: 100
+        spawnX: -3.6
+        spawnY: 4.9
+        moveDirection: 1
+        bulletPrefabId: 1
+        normalBulletMethodId: 8
+      - enemyId: 1
+        spawnIntervalFrames: 0
+        spawnX: 3.6
+        spawnY: 4.9
+        moveDirection: 1
+        bulletPrefabId: 1
+        normalBulletMethodId: 8
+      - enemyId: 2
+        spawnIntervalFrames: 100
+        spawnX: -2.7
+        spawnY: 4.7
+        moveDirection: 1
+        bulletPrefabId: 1
+        normalBulletMethodId: 6
+      - enemyId: 2
+        spawnIntervalFrames: 0
+        spawnX: 2.7
+        spawnY: 4.7
+        moveDirection: 1
+        bulletPrefabId: 1
+        normalBulletMethodId: 7
+      - enemyId: 1
+        spawnIntervalFrames: 60
+        spawnX: -1.6
+        spawnY: 4.5
+        moveDirection: 8
+        bulletPrefabId: 4
+        normalBulletMethodId: 5
+      - enemyId: 1
+        spawnIntervalFrames: 0
+        spawnX: 1.6
+        spawnY: 4.5
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 5
+      - enemyId: 2
+        spawnIntervalFrames: 60
+        spawnX: -0.6
+        spawnY: 4.8
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 2
+      - enemyId: 2
+        spawnIntervalFrames: 0
+        spawnX: 0.6
+        spawnY: 4.8
+        moveDirection: 1
+        bulletPrefabId: 1
+        normalBulletMethodId: 1
+      - enemyId: 3
+        spawnIntervalFrames: 60
+        spawnX: 0
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 1
+        normalBulletMethodId: 1
+      - enemyId: 3
+        spawnIntervalFrames: 0
+        spawnX: 0
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 9
+    - waveNumber: 3
+      enemies:
+      - enemyId: 2
+        spawnIntervalFrames: 120
+        spawnX: -3.8
+        spawnY: 4.8
+        moveDirection: 8
+        bulletPrefabId: 1
+        normalBulletMethodId: 6
+      - enemyId: 2
+        spawnIntervalFrames: 10
+        spawnX: 3.8
+        spawnY: 4.8
+        moveDirection: 9
+        bulletPrefabId: 1
+        normalBulletMethodId: 7
+      - enemyId: 1
+        spawnIntervalFrames: 10
+        spawnX: -2.8
+        spawnY: 4.6
+        moveDirection: 9
+        bulletPrefabId: 1
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 10
+        spawnX: 2.8
+        spawnY: 4.6
+        moveDirection: 8
+        bulletPrefabId: 1
+        normalBulletMethodId: 1
+      - enemyId: 2
+        spawnIntervalFrames: 60
+        spawnX: -1.8
+        spawnY: 4.8
+        moveDirection: 8
+        bulletPrefabId: 1
+        normalBulletMethodId: 1
+      - enemyId: 2
+        spawnIntervalFrames: 10
+        spawnX: 1.8
+        spawnY: 4.8
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 2
+      - enemyId: 1
+        spawnIntervalFrames: 10
+        spawnX: -0.8
+        spawnY: 4.6
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 10
+        spawnX: 0.8
+        spawnY: 4.6
+        moveDirection: 8
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 3
+        spawnIntervalFrames: 60
+        spawnX: -2.3
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 3
+        spawnIntervalFrames: 0
+        spawnX: 2.3
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 3
+        spawnIntervalFrames: 0
+        spawnX: 2.3
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 0
+      - enemyId: 3
+        spawnIntervalFrames: 0
+        spawnX: 2.3
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 0
+    - waveNumber: 4
+      enemies: []
+    - waveNumber: 5
+      enemies:
+      - enemyId: 2
+        spawnIntervalFrames: 200
+        spawnX: -4
+        spawnY: 4.9
+        moveDirection: 8
+        bulletPrefabId: 1
+        normalBulletMethodId: 3
+      - enemyId: 2
+        spawnIntervalFrames: 0
+        spawnX: 4
+        spawnY: 4.9
+        moveDirection: 9
+        bulletPrefabId: 1
+        normalBulletMethodId: 2
+      - enemyId: 2
+        spawnIntervalFrames: 0
+        spawnX: -3
+        spawnY: 4.7
+        moveDirection: 8
+        bulletPrefabId: 4
+        normalBulletMethodId: 3
+      - enemyId: 2
+        spawnIntervalFrames: 0
+        spawnX: 3
+        spawnY: 4.7
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 100
+        spawnX: -1.8
+        spawnY: 4.5
+        moveDirection: 6
+        bulletPrefabId: 2
+        normalBulletMethodId: 10
+      - enemyId: 1
+        spawnIntervalFrames: 0
+        spawnX: 1.8
+        spawnY: 4.5
+        moveDirection: 6
+        bulletPrefabId: 2
+        normalBulletMethodId: 11
+      - enemyId: 3
+        spawnIntervalFrames: 0
+        spawnX: -0.8
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 11
+      - enemyId: 3
+        spawnIntervalFrames: 0
+        spawnX: 0.8
+        spawnY: 4.9
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 10
+      - enemyId: 1
+        spawnIntervalFrames: 60
+        spawnX: -2.4
+        spawnY: 4.6
+        moveDirection: 6
+        bulletPrefabId: 2
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 60
+        spawnX: 2.4
+        spawnY: 4.6
+        moveDirection: 6
+        bulletPrefabId: 2
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 60
+        spawnX: 2.4
+        spawnY: 4.6
+        moveDirection: 7
+        bulletPrefabId: 4
+        normalBulletMethodId: 3
+      - enemyId: 1
+        spawnIntervalFrames: 0
+        spawnX: -2.4
+        spawnY: 4.6
+        moveDirection: 7
+        bulletPrefabId: 4
+        normalBulletMethodId: 2
+    - waveNumber: 6
+      enemies:
+      - enemyId: 1
+        spawnIntervalFrames: 120
+        spawnX: 0
+        spawnY: 4.8
+        moveDirection: 6
+        bulletPrefabId: 1
+        normalBulletMethodId: 2
+      - enemyId: 2
+        spawnIntervalFrames: 10
+        spawnX: -1.2
+        spawnY: 4.9
+        moveDirection: 8
+        bulletPrefabId: 1
+        normalBulletMethodId: 2
+      - enemyId: 2
+        spawnIntervalFrames: 10
+        spawnX: 1.2
+        spawnY: 4.9
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 10
+        spawnX: -2.4
+        spawnY: 4.7
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 1
+      - enemyId: 1
+        spawnIntervalFrames: 100
+        spawnX: 2.4
+        spawnY: 4.7
+        moveDirection: 6
+        bulletPrefabId: 1
+        normalBulletMethodId: 4
+      - enemyId: 2
+        spawnIntervalFrames: 12
+        spawnX: -3.6
+        spawnY: 4.9
+        moveDirection: 8
+        bulletPrefabId: 1
+        normalBulletMethodId: 4
+      - enemyId: 2
+        spawnIntervalFrames: 12
+        spawnX: 3.6
+        spawnY: 4.9
+        moveDirection: 9
+        bulletPrefabId: 4
+        normalBulletMethodId: 10
+      - enemyId: 3
+        spawnIntervalFrames: 20
+        spawnX: -1.6
+        spawnY: 5
+        moveDirection: 6
+        bulletPrefabId: 4
+        normalBulletMethodId: 11
+      - enemyId: 3
+        spawnIntervalFrames: 60
+        spawnX: 1.6
+        spawnY: 5
+        moveDirection: 6
+        bulletPrefabId: 1
+        normalBulletMethodId: 1
+      - enemyId: 2
+        spawnIntervalFrames: 20
+        spawnX: 0
+        spawnY: 4.8
+        moveDirection: 6
+        bulletPrefabId: 1
+        normalBulletMethodId: 1
+      - enemyId: 2
+        spawnIntervalFrames: 100
+        spawnX: 0
+        spawnY: 4.8
+        moveDirection: 1
+        bulletPrefabId: 4
+        normalBulletMethodId: 8
+      - enemyId: 2
+        spawnIntervalFrames: 0
+        spawnX: 0
+        spawnY: 4.8
+        moveDirection: 1
+        bulletPrefabId: 4
+        normalBulletMethodId: 8
+      - enemyId: 2
+        spawnIntervalFrames: 60
+        spawnX: 0
+        spawnY: 4.8
+        moveDirection: 1
+        bulletPrefabId: 3
+        normalBulletMethodId: 11
+      - enemyId: 2
+        spawnIntervalFrames: 0
+        spawnX: 0
+        spawnY: 4.8
+        moveDirection: 1
+        bulletPrefabId: 3
+        normalBulletMethodId: 10

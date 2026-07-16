@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93c42ea69c124e1dba4608042fa2aa01, type: 3}
+  m_Name: Stage01_A
+  m_EditorClassIdentifier: 
+  leftPortrait: {fileID: 21300000, guid: 9e4c1cca43da4435b9d39bca363645e7, type: 3}
+  rightPortrait: {fileID: 21300000, guid: 41bf348272784792ac5905549f7e6101, type: 3}
+  lines:
+  - speakerSide: 0
+    speakerName: "\u4E3B\u4EBA\u516C"
+    text: "\u3044\u3044\u5302\u3044\u304C\u3059\u308B\u30E1\u30F3\u30B9\u301C"
+    leftPortraitOverride: {fileID: 21300000, guid: 88a354fa08054221acc3e14229b5b996, type: 3}
+    rightPortraitOverride: {fileID: 0}
+  - speakerSide: 1
+    speakerName: "\uFF1F\uFF1F\uFF1F"
+    text: "\u3052\u3052\u3063\u4EBA\u9593\uFF01"
+    leftPortraitOverride: {fileID: 0}
+    rightPortraitOverride: {fileID: 21300000, guid: 7dcdce90fe164fa482b8228f669b1003, type: 3}
+  - speakerSide: 1
+    speakerName: "\uFF1F\uFF1F\uFF1F"
+    text: "\u3063\u3066\u304F\u3063\u3055\u3041!?\u3001\u3001\u3001\u3053\u3063\u3061\u6765\u306A\u3044\u3067\u3088\u306D"
+    leftPortraitOverride: {fileID: 0}
+    rightPortraitOverride: {fileID: 21300000, guid: 258bca625b37447b8dcc4ab73fb4e204, type: 3}
+  - speakerSide: 0
+    speakerName: "\u4E3B\u4EBA\u516C"
+    text: "\u3072\u3069\u3044\u3093\u30B4\u3001\u3001\u3001"
+    leftPortraitOverride: {fileID: 21300000, guid: 9e4c1cca43da4435b9d39bca363645e7, type: 3}
+    rightPortraitOverride: {fileID: 0}

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93c42ea69c124e1dba4608042fa2aa01, type: 3}
+  m_Name: Stage01_BossBefore
+  m_EditorClassIdentifier: 
+  leftPortrait: {fileID: 21300000, guid: 9e4c1cca43da4435b9d39bca363645e7, type: 3}
+  rightPortrait: {fileID: 21300000, guid: 41bf348272784792ac5905549f7e6101, type: 3}
+  lines:
+  - speakerSide: 0
+    speakerName: "\u4E3B\u4EBA\u516C"
+    text: "\u5F85\u3063\u3066\u30AF\u30EC\u30E1\u30F3\u30B9"
+    leftPortraitOverride: {fileID: 21300000, guid: 88a354fa08054221acc3e14229b5b996, type: 3}
+    rightPortraitOverride: {fileID: 0}
+  - speakerSide: 1
+    speakerName: "\uFF1F\uFF1F\uFF1F"
+    text: "\u3042\u306A\u305F\u4EBA\u9593\u3067\u3057\u3087\uFF1F\u306A\u3093\u3067\u3053\u3053\u306B\u3044\u308B\u306E\uFF1F"
+    leftPortraitOverride: {fileID: 0}
+    rightPortraitOverride: {fileID: 21300000, guid: 7dcdce90fe164fa482b8228f669b1003, type: 3}
+  - speakerSide: 0
+    speakerName: "\u4E3B\u4EBA\u516C"
+    text: "\u308F\u304B\u3089\u306A\u3044\u3093\u30B4\u3001\u3001\u3001\u30AB\u30FC\u30C1\u30E3\u30F3\u306B\u6012\u3089\u308C\u3066\u305F\u3068\u601D\u3063\u305F\u3089\u3053\u3093\u306A\u3068\u3053\u308D\u306B"
+    leftPortraitOverride: {fileID: 21300000, guid: 9e4c1cca43da4435b9d39bca363645e7, type: 3}
+    rightPortraitOverride: {fileID: 0}
+  - speakerSide: 1
+    speakerName: "\uFF1F\uFF1F\uFF1F"
+    text: "\u3053\u3053\u306F\u9EC4\u6CC9\u306E\u4E16\u754C\u3088\u3002\u305D\u308C\u3082\u9CE5\u985E\u306E\u306D\u3002\u3060\u304B\u3089\u3042\u306A\u305F\u306F\u3053\u3053\u306B\u3044\u308B\u3079\u304D\u3058\u3083\u306A\u3044\u3002"
+    leftPortraitOverride: {fileID: 0}
+    rightPortraitOverride: {fileID: 21300000, guid: 41bf348272784792ac5905549f7e6101, type: 3}
+  - speakerSide: 1
+    speakerName: "\uFF1F\uFF1F\uFF1F"
+    text: "\uFF08\u3042\u3068\u81ED\u3044\u304B\u3089\u3001\u3001\u3001\uFF09"
+    leftPortraitOverride: {fileID: 0}
+    rightPortraitOverride: {fileID: 21300000, guid: 258bca625b37447b8dcc4ab73fb4e204, type: 3}
+  - speakerSide: 1
+    speakerName: "\u9ED2\u7FBD\u86CD"
+    text: "\u79C1\u306E\u540D\u524D\u306F\u9ED2\u7FBD\u86CD\u3002\u3053\u3053\u3067\u5FB3\u3092\u7A4D\u3093\u3067\u4EBA\u9593\u306E\u5973\u306E\u5B50\u306B\u8EE2\u751F\u3059\u308B\u3053\u3068\u3092\u76EE\u6307\u3057\u3066\u3044\u308B\u306E\u3002"
+    leftPortraitOverride: {fileID: 0}
+    rightPortraitOverride: {fileID: 21300000, guid: b5d4bc7a33754628bd14b9718d539c02, type: 3}
+  - speakerSide: 0
+    speakerName: "\u4E3B\u4EBA\u516C"
+    text: "\uFF08\u3060\u304B\u3089\u4EBA\u3068\u9CE5\u304C\u5408\u308F\u3055\u3063\u305F\u3088\u3046\u306A\u898B\u305F\u76EE\u3057\u3066\u308B\u3093\u30B4\u306D\uFF09\u5584\u826F\u306A\u30EF\u30A4\u3092\u52A9\u3051\u3066\u30AF\u30EC\u30E1\u30F3\u30B9\u3001\u3001\u3001"
+    leftPortraitOverride: {fileID: 21300000, guid: 88a354fa08054221acc3e14229b5b996, type: 3}
+    rightPortraitOverride: {fileID: 0}
+  - speakerSide: 1
+    speakerName: "\u9ED2\u7FBD\u86CD"
+    text: "\u4EBA\u306E\u970A\u306F\u6B63\u3057\u3044\u5834\u6240\u306B\u9084\u3055\u306A\u304D\u3083\u306D\u3001\u5FB3\u306E\u305F\u3081\u306B\u3082"
+    leftPortraitOverride: {fileID: 0}
+    rightPortraitOverride: {fileID: 21300000, guid: b5d4bc7a33754628bd14b9718d539c02, type: 3}
+  - speakerSide: 0
+    speakerName: "\u4E3B\u4EBA\u516C"
+    text: "\u6226\u3046\u3057\u304B\u306A\u3044\u30F3\u30B4\u3001\u3001\u3001\u304B\u308F\u3044\u3044\u5B50\u3092\u653B\u6483\u3059\u308B\u306E\u306F\u6C17\u304C\u5F15\u3051\u308B\u30F3\u30B4\u306D"
+    leftPortraitOverride: {fileID: 21300000, guid: 88a354fa08054221acc3e14229b5b996, type: 3}
+    rightPortraitOverride: {fileID: 0}

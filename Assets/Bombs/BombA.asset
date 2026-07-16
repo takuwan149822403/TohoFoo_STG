@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd828cced934ae3a7e2cb5c612149ad, type: 3}
+  m_Name: BombA
+  m_EditorClassIdentifier: 
+  bombName: "\u30B0\u30F3\u30B0\u30CB\u30EB\u7121\u8077"
+  cutInSprite: {fileID: 21300000, guid: 9e4c1cca43da4435b9d39bca363645e7, type: 3}
+  activationSound: {fileID: 8300000, guid: 919a5890c05908b1683d89387805b491, type: 3}
+  bulletPrefab: {fileID: 8123400000000000003, guid: e00dca27d3620199daec67b139109b4f, type: 3}
+  wayCount: 3
+  burstCount: 9
+  burstInterval: 0.08
+  spreadAngle: 24
+  bulletSpeed: 13
+  bulletLifeTime: 4
+  bulletSpawnYOffset: 0.45
+  bulletSpacing: 0.22
+  bulletDamage: 2
+  invincibleFrames: 240
+  cutInFrames: 60
+  cutInAlpha: 0.344
+  cutInSortingOrder: 1600
