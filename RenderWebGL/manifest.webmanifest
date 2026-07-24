@@ -1,0 +1,10 @@
+{
+  "name": "なんJ冥界記 体験版",
+  "short_name": "なんJ冥界記",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05020a",
+  "theme_color": "#05020a"
+}
