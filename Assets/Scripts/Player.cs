@@ -5,6 +5,9 @@ using UnityEngine.InputSystem.Controls;
 
 public class Player : MonoBehaviour
 {
+    private const string SelectedPlayerKey = "SelectedPlayer";
+    private const float MaximumPower = 5f;
+
     // キーボードやゲームパッドで移動するときの速度です。
     [SerializeField] private float moveSpeed = 5f;
 
@@ -91,6 +94,8 @@ public class Player : MonoBehaviour
     private float currentPower;
     private PlayerGraze playerGraze;
 
+    public PlayerShotType ActiveShotType { get; private set; }
+
     // Enemyの自機狙い弾が参照する座標です。HitBox未設定時はPlayer中心を返します。
     public Vector3 AimTargetPosition => hitBoxTransform != null ? hitBoxTransform.position : transform.position;
     // EnemyBulletに当たってよい状態かどうかを、HitBox側から確認します。
@@ -130,7 +135,7 @@ public class Player : MonoBehaviour
 
     public void SetPower(float power)
     {
-        currentPower = Mathf.Clamp(power, 0f, maxPowerWayBonus);
+        currentPower = Mathf.Clamp(power, 0f, MaximumPower);
     }
 
     public void BeginInvincibility(float duration)
@@ -223,6 +228,8 @@ public class Player : MonoBehaviour
 
     private void Awake()
     {
+        ApplySelectedShotType();
+
         // 毎フレームCamera.mainを探すと負荷になるため、起動時に一度だけ取得します。
         mainCamera = Camera.main;
 
@@ -409,8 +416,9 @@ public class Player : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         Gamepad gamepad = Gamepad.current;
 
-        // キーボードはAキー、ゲームパッドは一般的なAボタン相当のbuttonSouthを射撃に使います。
-        bool keyboardPressed = keyboard != null && keyboard.aKey.isPressed;
+        // Zは一般的な弾幕STG配置、Aは従来配置としてどちらも利用できます。
+        bool keyboardPressed = keyboard != null
+            && (keyboard.zKey.isPressed || keyboard.aKey.isPressed);
         bool gamepadPressed = gamepad != null && gamepad.buttonSouth.isPressed;
 
         return keyboardPressed || gamepadPressed || MobileTouchControls.ShootHeld;
@@ -436,7 +444,9 @@ public class Player : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         Gamepad gamepad = Gamepad.current;
 
-        bool keyboardPressed = keyboard != null && keyboard.sKey.wasPressedThisFrame;
+        // Xは一般的な弾幕STG配置、Sは従来配置としてどちらも利用できます。
+        bool keyboardPressed = keyboard != null
+            && (keyboard.xKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame);
         bool gamepadPressed = gamepad != null && gamepad.buttonWest.wasPressedThisFrame;
 
         return keyboardPressed || gamepadPressed || MobileTouchControls.ConsumeBombPressed();
@@ -447,7 +457,11 @@ public class Player : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         Gamepad gamepad = Gamepad.current;
 
-        bool keyboardPressed = keyboard != null && keyboard.spaceKey.isPressed;
+        // Shiftは一般的な低速キー、Spaceは従来配置としてどちらも利用できます。
+        bool keyboardPressed = keyboard != null
+            && (keyboard.leftShiftKey.isPressed
+                || keyboard.rightShiftKey.isPressed
+                || keyboard.spaceKey.isPressed);
         bool gamepadPressed = gamepad != null && gamepad.leftShoulder.isPressed;
 
         return keyboardPressed || gamepadPressed || MobileTouchControls.SlowHeld;
@@ -461,19 +475,27 @@ public class Player : MonoBehaviour
             return;
         }
 
-        // Power0では今まで通り2wayです。
+        // Power0ではShot Typeごとの基本Way数で発射します。
         int powerWayBonus = GetPowerWayBonus();
         Vector3 basePosition = transform.position + Vector3.up * bulletSpawnYOffset;
 
         if (IsSlowModePressed())
         {
             // 低速モード中は追加弾も正面へ集め、狙いやすいショットにします。
-            FireStraightBullets(basePosition, baseWayCount + powerWayBonus);
+            int focusedWayCount = baseWayCount + powerWayBonus;
+            if (ActiveShotType == PlayerShotType.Wide)
+            {
+                // WIDEの最大8Wayは広範囲時の強みとし、低速集中時は6Wayへ抑えます。
+                // Bossへ全弾を重ねた場合もFOCUSの正面火力が上回る役割分担です。
+                focusedWayCount = Mathf.Min(focusedWayCount, 6);
+            }
+
+            FireStraightBullets(basePosition, focusedWayCount);
             PlayShotSound();
             return;
         }
 
-        // 通常移動中は基本2wayに加え、Power分の拡散弾を追加します。
+        // 通常移動中は基本Wayに加え、Power分の拡散弾を追加します。
         FireStraightBullets(basePosition, baseWayCount);
 
         if (powerWayBonus <= 0)
@@ -488,8 +510,32 @@ public class Player : MonoBehaviour
 
     private int GetPowerWayBonus()
     {
-        // Powerの小数部分は表示には残し、Way数には整数部分だけを使います。
-        return Mathf.Clamp(Mathf.FloorToInt(currentPower), 0, maxPowerWayBonus);
+        // Shot Typeごとの最大Way数へ、0.0～5.0のPowerを段階的に割り当てます。
+        float normalizedPower = Mathf.Clamp01(currentPower / MaximumPower);
+        return Mathf.Clamp(
+            Mathf.RoundToInt(normalizedPower * maxPowerWayBonus),
+            0,
+            maxPowerWayBonus);
+    }
+
+    private void ApplySelectedShotType()
+    {
+        int selectedPlayer = Mathf.Clamp(PlayerPrefs.GetInt(SelectedPlayerKey, 0), 0, 1);
+        if (selectedPlayer == 0)
+        {
+            ActiveShotType = PlayerShotType.Focus;
+            bulletFireInterval = 0.10f;
+            baseWayCount = 2;
+            maxPowerWayBonus = 4;
+            fastShotSpreadAngle = 8f;
+            return;
+        }
+
+        ActiveShotType = PlayerShotType.Wide;
+        bulletFireInterval = 0.15f;
+        baseWayCount = 3;
+        maxPowerWayBonus = 5;
+        fastShotSpreadAngle = 38f;
     }
 
     private void FireStraightBullets(Vector3 basePosition, int wayCount)
@@ -906,4 +952,10 @@ public class Player : MonoBehaviour
         position.y = Mathf.Clamp(position.y, minY, maxY);
         transform.position = position;
     }
+}
+
+public enum PlayerShotType
+{
+    Focus,
+    Wide
 }

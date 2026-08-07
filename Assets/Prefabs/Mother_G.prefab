@@ -112,6 +112,8 @@ MonoBehaviour:
   enemyAvoidanceRadius: 0.65
   itemSpawnRadius: 0.7
   itemSpawnTopOffset: 0.25
+  rewardIntervalFrames: 30
+  maxRewardItemCount: 10
   approachFrames: 180
   patrolRadius: 1.1
   departureFrames: 90

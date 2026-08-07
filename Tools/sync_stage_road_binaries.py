@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ROAD_RECORD = struct.Struct(">HQiiHHH")
 PBH_MAGIC = b"PBH1"
+DIF_MAGIC = b"DIF1"
 
 
 @dataclass
@@ -167,6 +168,24 @@ def encode_pattern_behavior(stage: StageAsset) -> bytes:
     return bytes(output)
 
 
+def pattern_behavior_end(data: bytearray, start: int, path: Path) -> int:
+    """Return the byte immediately after PBH1 without consuming later extensions."""
+    cursor = start + len(PBH_MAGIC)
+    if cursor + 2 > len(data):
+        raise ValueError(f"{path}: truncated PBH1 mid-boss header")
+
+    mid_count = u16(data, cursor)
+    cursor += 2 + mid_count * 5
+    if cursor + 2 > len(data):
+        raise ValueError(f"{path}: truncated PBH1 boss header")
+
+    boss_count = u16(data, cursor)
+    cursor += 2 + boss_count * 5
+    if cursor > len(data):
+        raise ValueError(f"{path}: truncated PBH1 pattern records")
+    return cursor
+
+
 def synchronized_binary(stage: StageAsset, existing: bytes, path: Path) -> bytes:
     data = bytearray(existing)
     if len(data) < 67:
@@ -226,10 +245,18 @@ def synchronized_binary(stage: StageAsset, existing: bytes, path: Path) -> bytes
     if data[offset:offset + 4] != b"SPC1":
         raise ValueError(f"{path}: road section does not end at the SPC1 extension")
 
+    encoded_behavior = encode_pattern_behavior(stage)
     behavior_offset = data.rfind(PBH_MAGIC)
     if behavior_offset >= offset:
-        del data[behavior_offset:]
-    data.extend(encode_pattern_behavior(stage))
+        behavior_end = pattern_behavior_end(data, behavior_offset, path)
+        # DIF1などPBH1より後に追加された拡張を保持したまま、PBH1だけを置換します。
+        data[behavior_offset:behavior_end] = encoded_behavior
+    else:
+        difficulty_offset = data.rfind(DIF_MAGIC)
+        if difficulty_offset >= offset:
+            data[difficulty_offset:difficulty_offset] = encoded_behavior
+        else:
+            data.extend(encoded_behavior)
     return bytes(data)
 
 

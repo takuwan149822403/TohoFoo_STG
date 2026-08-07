@@ -211,10 +211,10 @@ MonoBehaviour:
   titleMenuLockedColor: {r: 0.92, g: 0.08, b: 0.08, a: 0.7}
   player1Portrait: {fileID: 21300000, guid: 9e4c1cca43da4435b9d39bca363645e7, type: 3}
   player2Portrait: {fileID: 21300000, guid: 88a354fa08054221acc3e14229b5b996, type: 3}
-  player1Name: "\u697D\u5712\u306E\u7D20\u6575\u306A\u7121\u8077"
-  player2Name: "\u666E\u901A\u306E\u72C2\u3044\u9CE5"
-  player1Description: "\u524D\u65B9\u96C6\u4E2D\u578B\u3002\u6271\u3044\u3084\u3059\u3044\u6A19\u6E96\u6027\u80FD\u306E\u30D7\u30EC\u30A4\u30E4\u30FC\u3067\u3059\u3002\n\u30B7\u30E7\u30C3\u30C8\u3068\u30DC\u30E0\u306E\u8AAC\u660E\u306F\u5F8C\u304B\u3089\u7DE8\u96C6\u3067\u304D\u307E\u3059\u3002"
-  player2Description: "\u5E83\u7BC4\u56F2\u578B\u3002\u79FB\u52D5\u3068\u653B\u6483\u7BC4\u56F2\u306B\u7279\u5FB4\u304C\u3042\u308B\u30D7\u30EC\u30A4\u30E4\u30FC\u3067\u3059\u3002\n\u30B7\u30E7\u30C3\u30C8\u3068\u30DC\u30E0\u306E\u8AAC\u660E\u306F\u5F8C\u304B\u3089\u7DE8\u96C6\u3067\u304D\u307E\u3059\u3002"
+  player1Name: FOCUS TYPE
+  player2Name: WIDE TYPE
+  player1Description: "集中型ショット。発射間隔0.10秒・最大6Way。\n拡散8°で正面火力に優れます。"
+  player2Description: "広範囲型ショット。発射間隔0.15秒・最大8Way。\n拡散38°で道中の敵を捉えやすいタイプです。"
   playerNameColor: {r: 1, g: 0.92, b: 0.78, a: 1}
   playerNameFontSize: 29
 --- !u!1660057539 &9223372036854775807

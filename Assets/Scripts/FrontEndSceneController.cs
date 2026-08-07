@@ -15,6 +15,13 @@ public class FrontEndSceneController : MonoBehaviour
         PlayerSelect
     }
 
+    private enum TitleScreenState
+    {
+        MainMenu,
+        Options,
+        Practice
+    }
+
     [SerializeField] private FrontEndMode mode;
 
     [Header("Scene Navigation")]
@@ -75,10 +82,10 @@ public class FrontEndSceneController : MonoBehaviour
     [Header("Player Select Screen")]
     [SerializeField] private Sprite player1Portrait;
     [SerializeField] private Sprite player2Portrait;
-    [SerializeField] private string player1Name = "紅葉の巫女";
-    [SerializeField] private string player2Name = "冥府の案内鳥";
-    [SerializeField, TextArea(2, 4)] private string player1Description = "前方集中型。扱いやすい標準性能のプレイヤーです。\nショットとボムの説明は後から編集できます。";
-    [SerializeField, TextArea(2, 4)] private string player2Description = "広範囲型。移動と攻撃範囲に特徴があるプレイヤーです。\nショットとボムの説明は後から編集できます。";
+    [SerializeField] private string player1Name = "FOCUS TYPE";
+    [SerializeField] private string player2Name = "WIDE TYPE";
+    [SerializeField, TextArea(2, 4)] private string player1Description = "集中型ショット。発射間隔0.10秒・最大6Way。\n拡散8°で正面火力に優れます。";
+    [SerializeField, TextArea(2, 4)] private string player2Description = "広範囲型ショット。発射間隔0.15秒・最大8Way。\n拡散38°で道中の敵を捉えやすいタイプです。";
     [SerializeField] private Color playerNameColor = new Color(1f, 0.92f, 0.78f, 1f);
     [SerializeField] private int playerNameFontSize = 29;
 
@@ -89,6 +96,8 @@ public class FrontEndSceneController : MonoBehaviour
     [SerializeField] private Color lunaticDifficultyColor = new Color(0.8f, 0.42f, 1f, 1f);
 
     private const string SelectedPlayerKey = "SelectedPlayer";
+    private const string MasterVolumeKey = "MasterVolume";
+    private const float DefaultMasterVolume = 0.8f;
     private static GameObject frontEndAudioRoot;
     private static AudioSource frontEndBgmSource;
     private static AudioSource frontEndSeSource;
@@ -111,8 +120,26 @@ public class FrontEndSceneController : MonoBehaviour
     private Text[] difficultyRankTexts;
     private Text[] difficultyDescriptionTexts;
     private Image[] difficultyMarkers;
+    private TitleScreenState titleScreenState;
+    private GameObject titleMenuRoot;
+    private GameObject optionsScreenRoot;
+    private GameObject practiceScreenRoot;
+    private Slider masterVolumeSlider;
+    private Text masterVolumeValueText;
+    private int selectedPracticeStage = 1;
+    private PracticeRunTarget selectedPracticeTarget = PracticeRunTarget.FullStage;
+    private Text practiceStageText;
+    private Text practiceTargetText;
+    private Text practiceLoadoutText;
+    private Text[] practiceTargetButtonTexts;
 
-    private static readonly int[] SelectableTitleMenuIndices = { 0, 3, 4 };
+    private static readonly int[] SelectableTitleMenuIndices = { 0, 1, 2, 3, 4 };
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void ApplySavedMasterVolume()
+    {
+        AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumeKey, DefaultMasterVolume));
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticAudioReferences()
@@ -125,6 +152,13 @@ public class FrontEndSceneController : MonoBehaviour
 
     private void Awake()
     {
+        if (mode == FrontEndMode.Title)
+        {
+            // PracticeからTitleへ戻った場合に、次の通常プレイへ要求を持ち越しません。
+            PracticeRunState.Clear();
+        }
+
+        ApplySavedMasterVolume();
         uiFont = CreateJapaneseFont(baseFontSize);
         EnsureFrontEndAudio();
         EnsureEventSystem();
@@ -156,6 +190,70 @@ public class FrontEndSceneController : MonoBehaviour
                     && (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame))
                 || (gamepad != null
                     && (gamepad.dpad.down.wasPressedThisFrame || gamepad.leftStick.down.wasPressedThisFrame));
+            bool titleLeftPressed = (keyboard != null && keyboard.leftArrowKey.wasPressedThisFrame)
+                || (gamepad != null
+                    && (gamepad.dpad.left.wasPressedThisFrame || gamepad.leftStick.left.wasPressedThisFrame));
+            bool titleRightPressed = (keyboard != null && keyboard.rightArrowKey.wasPressedThisFrame)
+                || (gamepad != null
+                    && (gamepad.dpad.right.wasPressedThisFrame || gamepad.leftStick.right.wasPressedThisFrame));
+            bool titleToggleMobilePressed = (keyboard != null && keyboard.tKey.wasPressedThisFrame)
+                || (gamepad != null && gamepad.rightShoulder.wasPressedThisFrame);
+
+            if (titleScreenState == TitleScreenState.Options)
+            {
+                if (titleLeftPressed)
+                {
+                    AdjustMasterVolume(-0.05f);
+                }
+                else if (titleRightPressed)
+                {
+                    AdjustMasterVolume(0.05f);
+                }
+
+                if (titleToggleMobilePressed && mobileModeToggle != null)
+                {
+                    mobileModeToggle.isOn = !mobileModeToggle.isOn;
+                }
+
+                if (backPressed)
+                {
+                    ShowTitleMainMenu(true);
+                }
+
+                return;
+            }
+
+            if (titleScreenState == TitleScreenState.Practice)
+            {
+                if (upPressed)
+                {
+                    ChangePracticeStage(-1, true);
+                }
+                else if (downPressed)
+                {
+                    ChangePracticeStage(1, true);
+                }
+
+                if (titleLeftPressed)
+                {
+                    SelectPracticeTarget(PracticeRunTarget.FullStage, true);
+                }
+                else if (titleRightPressed)
+                {
+                    SelectPracticeTarget(PracticeRunTarget.BossOnly, true);
+                }
+
+                if (confirmPressed)
+                {
+                    StartPractice();
+                }
+                else if (backPressed)
+                {
+                    ShowTitleMainMenu(true);
+                }
+
+                return;
+            }
 
             if (upPressed)
             {
@@ -258,7 +356,13 @@ public class FrontEndSceneController : MonoBehaviour
 
         if (mode == FrontEndMode.Title)
         {
-            BuildTitleScreen(canvas.transform);
+            titleMenuRoot = CreateScreenRoot("TitleMainMenuScreen", canvas.transform);
+            optionsScreenRoot = CreateScreenRoot("OptionsScreen", canvas.transform);
+            practiceScreenRoot = CreateScreenRoot("PracticeScreen", canvas.transform);
+            BuildTitleScreen(titleMenuRoot.transform);
+            BuildOptionsScreen(optionsScreenRoot.transform);
+            BuildPracticeScreen(practiceScreenRoot.transform);
+            ShowTitleMainMenu(false);
         }
         else
         {
@@ -361,14 +465,14 @@ public class FrontEndSceneController : MonoBehaviour
 
     private void BuildTitleScreen(Transform parent)
     {
-        string[] labels = { "GAME START", "???", "PRACTICE", "MUSIC LOOM", "EXIT" };
+        string[] labels = { "GAME START", "OPTIONS", "PRACTICE", "MUSIC LOOM", "EXIT" };
         titleMenuTexts = new Text[labels.Length];
         for (int index = 0; index < labels.Length; index++)
         {
             Vector2 anchor = titleMenuAnchor;
             float centerOffset = (labels.Length - 1) * 0.5f;
             anchor.y += (centerOffset - index) * titleMenuSpacing / referenceResolution.y;
-            bool locked = index == 1 || index == 2;
+            bool locked = false;
             Button button = CreateTitleMenuButton(parent, labels[index], anchor, locked, index);
             titleMenuTexts[index] = button.GetComponentInChildren<Text>();
         }
@@ -385,6 +489,391 @@ public class FrontEndSceneController : MonoBehaviour
 
         selectedTitleMenuIndex = 0;
         RefreshTitleMenuVisuals();
+    }
+
+    private void BuildOptionsScreen(Transform parent)
+    {
+        Image veil = CreateImage("OptionsVeil", parent, new Color(0.01f, 0.008f, 0.025f, 0.82f));
+        SetStretch(veil.rectTransform);
+
+        Image panel = CreateImage("OptionsPanel", parent, new Color(0.045f, 0.025f, 0.075f, 0.95f));
+        RectTransform panelRect = panel.rectTransform;
+        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.sizeDelta = new Vector2(760f, 500f);
+
+        Text title = CreateText(
+            "OptionsTitle",
+            panel.transform,
+            "OPTIONS",
+            42,
+            FontStyle.Bold,
+            TextAnchor.MiddleCenter);
+        SetRect(title.rectTransform, new Vector2(0.1f, 0.82f), new Vector2(0.9f, 0.96f), Vector2.zero, Vector2.zero);
+        title.color = new Color(1f, 0.93f, 0.76f, 1f);
+
+        Text volumeLabel = CreateText(
+            "MasterVolumeLabel",
+            panel.transform,
+            "MASTER VOLUME",
+            23,
+            FontStyle.Bold,
+            TextAnchor.MiddleLeft);
+        SetRect(volumeLabel.rectTransform, new Vector2(0.12f, 0.66f), new Vector2(0.72f, 0.77f), Vector2.zero, Vector2.zero);
+        volumeLabel.color = buttonTextColor;
+
+        masterVolumeValueText = CreateText(
+            "MasterVolumeValue",
+            panel.transform,
+            string.Empty,
+            22,
+            FontStyle.Bold,
+            TextAnchor.MiddleRight);
+        SetRect(masterVolumeValueText.rectTransform, new Vector2(0.7f, 0.66f), new Vector2(0.88f, 0.77f), Vector2.zero, Vector2.zero);
+        masterVolumeValueText.color = new Color(1f, 0.82f, 0.35f, 1f);
+
+        masterVolumeSlider = CreateMasterVolumeSlider(panel.transform);
+        masterVolumeSlider.SetValueWithoutNotify(
+            Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumeKey, DefaultMasterVolume)));
+        SetMasterVolume(masterVolumeSlider.value, false);
+
+        Text controls = CreateText(
+            "ControlsGuide",
+            panel.transform,
+            "操作方法\n移動：方向キー / 左スティック　　ショット：Z または A\nボム：X または S　　低速移動：SHIFT または SPACE　　ポーズ：ESC",
+            18,
+            FontStyle.Normal,
+            TextAnchor.MiddleCenter);
+        SetRect(controls.rectTransform, new Vector2(0.08f, 0.34f), new Vector2(0.92f, 0.59f), Vector2.zero, Vector2.zero);
+        controls.color = new Color(1f, 1f, 1f, 0.84f);
+
+        mobileModeToggle = CreateMobileModeToggle(
+            panel.transform,
+            new Vector2(0.5f, 0.27f),
+            new Vector2(430f, 54f));
+
+        Button backButton = CreateTextOnlyButton(
+            "OptionsBackButton",
+            panel.transform,
+            "BACK",
+            new Vector2(0.5f, 0.09f),
+            new Vector2(220f, 58f),
+            25);
+        backButton.onClick.AddListener(() => ShowTitleMainMenu(true));
+
+        Text guide = CreateText(
+            "OptionsInputGuide",
+            parent,
+            "← → : VOLUME　　T / RB : MOBILE　　X / ESC / B : BACK",
+            17,
+            FontStyle.Normal,
+            TextAnchor.LowerCenter);
+        SetRect(guide.rectTransform, new Vector2(0.18f, 0.015f), new Vector2(0.82f, 0.07f), Vector2.zero, Vector2.zero);
+        guide.color = titleGuideColor;
+    }
+
+    private void BuildPracticeScreen(Transform parent)
+    {
+        Image veil = CreateImage("PracticeVeil", parent, new Color(0.01f, 0.008f, 0.025f, 0.82f));
+        SetStretch(veil.rectTransform);
+
+        Image panel = CreateImage("PracticePanel", parent, new Color(0.045f, 0.025f, 0.075f, 0.95f));
+        RectTransform panelRect = panel.rectTransform;
+        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.sizeDelta = new Vector2(760f, 500f);
+
+        Text title = CreateText(
+            "PracticeTitle",
+            panel.transform,
+            "PRACTICE",
+            42,
+            FontStyle.Bold,
+            TextAnchor.MiddleCenter);
+        SetRect(title.rectTransform, new Vector2(0.1f, 0.82f), new Vector2(0.9f, 0.96f), Vector2.zero, Vector2.zero);
+        title.color = new Color(1f, 0.93f, 0.76f, 1f);
+
+        practiceStageText = CreateText(
+            "PracticeStage",
+            panel.transform,
+            string.Empty,
+            34,
+            FontStyle.Bold,
+            TextAnchor.MiddleCenter);
+        SetRect(practiceStageText.rectTransform, new Vector2(0.24f, 0.63f), new Vector2(0.76f, 0.77f), Vector2.zero, Vector2.zero);
+        practiceStageText.color = Color.white;
+
+        Button previousStage = CreateTextOnlyButton(
+            "PreviousPracticeStage",
+            panel.transform,
+            "〈",
+            new Vector2(0.18f, 0.7f),
+            new Vector2(100f, 78f),
+            48);
+        previousStage.onClick.AddListener(() => ChangePracticeStage(-1, true));
+        Button nextStage = CreateTextOnlyButton(
+            "NextPracticeStage",
+            panel.transform,
+            "〉",
+            new Vector2(0.82f, 0.7f),
+            new Vector2(100f, 78f),
+            48);
+        nextStage.onClick.AddListener(() => ChangePracticeStage(1, true));
+
+        practiceTargetText = CreateText(
+            "PracticeTarget",
+            panel.transform,
+            "MODE SELECT",
+            18,
+            FontStyle.Normal,
+            TextAnchor.MiddleCenter);
+        SetRect(practiceTargetText.rectTransform, new Vector2(0.24f, 0.51f), new Vector2(0.76f, 0.6f), Vector2.zero, Vector2.zero);
+        practiceTargetText.color = new Color(1f, 1f, 1f, 0.72f);
+
+        practiceTargetButtonTexts = new Text[2];
+        Button fullStageButton = CreateTextOnlyButton(
+            "FullStagePractice",
+            panel.transform,
+            "FULL STAGE",
+            new Vector2(0.34f, 0.43f),
+            new Vector2(250f, 62f),
+            24);
+        fullStageButton.onClick.AddListener(() => SelectPracticeTarget(PracticeRunTarget.FullStage, true));
+        practiceTargetButtonTexts[0] = fullStageButton.GetComponentInChildren<Text>();
+
+        Button bossButton = CreateTextOnlyButton(
+            "BossPractice",
+            panel.transform,
+            "BOSS",
+            new Vector2(0.66f, 0.43f),
+            new Vector2(250f, 62f),
+            24);
+        bossButton.onClick.AddListener(() => SelectPracticeTarget(PracticeRunTarget.BossOnly, true));
+        practiceTargetButtonTexts[1] = bossButton.GetComponentInChildren<Text>();
+
+        practiceLoadoutText = CreateText(
+            "PracticeLoadout",
+            panel.transform,
+            string.Empty,
+            17,
+            FontStyle.Normal,
+            TextAnchor.MiddleCenter);
+        SetRect(practiceLoadoutText.rectTransform, new Vector2(0.12f, 0.26f), new Vector2(0.88f, 0.35f), Vector2.zero, Vector2.zero);
+        practiceLoadoutText.color = new Color(1f, 1f, 1f, 0.72f);
+
+        Button startButton = CreateTextOnlyButton(
+            "PracticeStartButton",
+            panel.transform,
+            "START",
+            new Vector2(0.64f, 0.1f),
+            new Vector2(230f, 58f),
+            25);
+        startButton.onClick.AddListener(StartPractice);
+        Button backButton = CreateTextOnlyButton(
+            "PracticeBackButton",
+            panel.transform,
+            "BACK",
+            new Vector2(0.36f, 0.1f),
+            new Vector2(190f, 58f),
+            25);
+        backButton.onClick.AddListener(() => ShowTitleMainMenu(true));
+
+        Text guide = CreateText(
+            "PracticeInputGuide",
+            parent,
+            "↑ ↓ : STAGE　　← → : MODE　　Z / ENTER / A : START　　X / ESC / B : BACK",
+            17,
+            FontStyle.Normal,
+            TextAnchor.LowerCenter);
+        SetRect(guide.rectTransform, new Vector2(0.12f, 0.015f), new Vector2(0.88f, 0.07f), Vector2.zero, Vector2.zero);
+        guide.color = titleGuideColor;
+
+        RefreshPracticeSelection();
+    }
+
+    private Slider CreateMasterVolumeSlider(Transform parent)
+    {
+        Image track = CreateImage("MasterVolumeTrack", parent, new Color(1f, 1f, 1f, 0.2f));
+        RectTransform trackRect = track.rectTransform;
+        trackRect.anchorMin = trackRect.anchorMax = new Vector2(0.5f, 0.64f);
+        trackRect.pivot = new Vector2(0.5f, 0.5f);
+        trackRect.sizeDelta = new Vector2(570f, 18f);
+
+        Image fill = CreateImage("Fill", track.transform, new Color(1f, 0.68f, 0.2f, 0.92f));
+        RectTransform fillRect = fill.rectTransform;
+        fillRect.anchorMin = new Vector2(0f, 0f);
+        fillRect.anchorMax = new Vector2(1f, 1f);
+        fillRect.offsetMin = Vector2.zero;
+        fillRect.offsetMax = Vector2.zero;
+
+        Image handle = CreateImage("Handle", track.transform, new Color(1f, 0.94f, 0.76f, 1f));
+        RectTransform handleRect = handle.rectTransform;
+        handleRect.anchorMin = handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        handleRect.pivot = new Vector2(0.5f, 0.5f);
+        handleRect.sizeDelta = new Vector2(30f, 42f);
+
+        Slider slider = track.gameObject.AddComponent<Slider>();
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.wholeNumbers = false;
+        slider.direction = Slider.Direction.LeftToRight;
+        slider.fillRect = fillRect;
+        slider.handleRect = handleRect;
+        slider.targetGraphic = handle;
+        slider.onValueChanged.AddListener(value => SetMasterVolume(value, true));
+        AddPointerSelectSound(slider.gameObject);
+        return slider;
+    }
+
+    private void SetMasterVolume(float value, bool save)
+    {
+        float clampedValue = Mathf.Clamp01(value);
+        AudioListener.volume = clampedValue;
+
+        if (masterVolumeSlider != null
+            && !Mathf.Approximately(masterVolumeSlider.value, clampedValue))
+        {
+            masterVolumeSlider.SetValueWithoutNotify(clampedValue);
+        }
+
+        if (masterVolumeValueText != null)
+        {
+            masterVolumeValueText.text = $"{Mathf.RoundToInt(clampedValue * 100f)}%";
+        }
+
+        if (!save)
+        {
+            return;
+        }
+
+        PlayerPrefs.SetFloat(MasterVolumeKey, clampedValue);
+        PlayerPrefs.Save();
+    }
+
+    private void AdjustMasterVolume(float delta)
+    {
+        float currentValue = masterVolumeSlider != null
+            ? masterVolumeSlider.value
+            : AudioListener.volume;
+        SetMasterVolume(currentValue + delta, true);
+        PlayMenuSelectSe();
+    }
+
+    private void ShowOptionsScreen()
+    {
+        titleScreenState = TitleScreenState.Options;
+        SetTitleScreenRoots(mainMenu: false, options: true, practice: false);
+        PlayMenuConfirmSe();
+    }
+
+    private void ShowPracticeScreen()
+    {
+        titleScreenState = TitleScreenState.Practice;
+        SetTitleScreenRoots(mainMenu: false, options: false, practice: true);
+        RefreshPracticeSelection();
+        PlayMenuConfirmSe();
+    }
+
+    private void ShowTitleMainMenu(bool playSound)
+    {
+        titleScreenState = TitleScreenState.MainMenu;
+        SetTitleScreenRoots(mainMenu: true, options: false, practice: false);
+        if (playSound)
+        {
+            PlayMenuConfirmSe();
+        }
+    }
+
+    private void SetTitleScreenRoots(bool mainMenu, bool options, bool practice)
+    {
+        if (titleMenuRoot != null)
+        {
+            titleMenuRoot.SetActive(mainMenu);
+        }
+
+        if (optionsScreenRoot != null)
+        {
+            optionsScreenRoot.SetActive(options);
+        }
+
+        if (practiceScreenRoot != null)
+        {
+            practiceScreenRoot.SetActive(practice);
+        }
+    }
+
+    private void ChangePracticeStage(int direction, bool playSound)
+    {
+        selectedPracticeStage = (selectedPracticeStage - 1 + direction + 3) % 3 + 1;
+        if (playSound)
+        {
+            PlayMenuSelectSe();
+        }
+
+        RefreshPracticeSelection();
+    }
+
+    private void SelectPracticeTarget(PracticeRunTarget target, bool playSound)
+    {
+        if (playSound && selectedPracticeTarget != target)
+        {
+            PlayMenuSelectSe();
+        }
+
+        selectedPracticeTarget = target;
+        RefreshPracticeSelection();
+    }
+
+    private void RefreshPracticeSelection()
+    {
+        if (practiceStageText != null)
+        {
+            practiceStageText.text = $"STAGE {selectedPracticeStage:00}";
+        }
+
+        if (practiceTargetButtonTexts != null && practiceTargetButtonTexts.Length >= 2)
+        {
+            practiceTargetButtonTexts[0].color = selectedPracticeTarget == PracticeRunTarget.FullStage
+                ? titleMenuSelectedColor
+                : titleMenuUnselectedColor;
+            practiceTargetButtonTexts[1].color = selectedPracticeTarget == PracticeRunTarget.BossOnly
+                ? titleMenuSelectedColor
+                : titleMenuUnselectedColor;
+        }
+
+        if (practiceLoadoutText != null)
+        {
+            int selectedType = Mathf.Clamp(PlayerPrefs.GetInt(SelectedPlayerKey, 0), 0, 1);
+            string shotType = selectedType == 0 ? "FOCUS TYPE" : "WIDE TYPE";
+            string difficulty = GameDifficultyRuntime.SelectedDifficulty.ToString().ToUpperInvariant();
+            practiceLoadoutText.text = $"{difficulty} / {shotType}";
+        }
+    }
+
+    private void StartPractice()
+    {
+        if (isTransitioning)
+        {
+            return;
+        }
+
+        PracticeRunRequest request = PracticeRunState.Prepare(
+            selectedPracticeStage,
+            selectedPracticeTarget);
+        if (!Application.CanStreamedLevelBeLoaded(request.SceneName))
+        {
+            Debug.LogWarning($"Practice用Sceneをロードできません: {request.SceneName}");
+            PracticeRunState.Clear();
+            return;
+        }
+
+        isTransitioning = true;
+        PlayMenuConfirmSe();
+        StageRunState.ResetForNewRun();
+        DebugStageSessionState.Reset();
+        StageSceneTransitionState.Reset();
+        StopFrontEndAudio();
+        SceneManager.LoadScene(request.SceneName);
     }
 
     private void BuildDifficultySelectScreen(Transform parent)
@@ -412,7 +901,7 @@ public class FrontEndSceneController : MonoBehaviour
         SetRect(subtitle.rectTransform, new Vector2(0.25f, 0.82f), new Vector2(0.75f, 0.88f), Vector2.zero, Vector2.zero);
         subtitle.color = new Color(1f, 1f, 1f, 0.78f);
 
-        string[] names = { "Easy", "Nomal", "Hard", "Lunatic" };
+        string[] names = { "Easy", "Normal", "Hard", "Lunatic" };
         string[] ranks =
         {
             "Suica10万級",
@@ -505,7 +994,7 @@ public class FrontEndSceneController : MonoBehaviour
         Button confirmButton = CreateTextOnlyButton(
             "DifficultyConfirmButton",
             parent,
-            "PLAYER SELECT",
+            "SHOT TYPE SELECT",
             new Vector2(0.62f, 0.065f),
             new Vector2(270f, 58f),
             24);
@@ -531,6 +1020,16 @@ public class FrontEndSceneController : MonoBehaviour
 
     private void BuildPlayerSelectScreen(Transform parent)
     {
+        Text title = CreateText(
+            "ShotTypeSelectTitle",
+            parent,
+            "SHOT TYPE SELECT",
+            38,
+            FontStyle.Bold,
+            TextAnchor.MiddleCenter);
+        SetRect(title.rectTransform, new Vector2(0.2f, 0.83f), new Vector2(0.8f, 0.95f), Vector2.zero, Vector2.zero);
+        title.color = new Color(1f, 0.96f, 0.86f, 0.96f);
+
         Image selectionPanel = CreateImage(
             "SelectionPanel",
             parent,
@@ -617,7 +1116,10 @@ public class FrontEndSceneController : MonoBehaviour
             25);
         backButton.onClick.AddListener(() => ShowDifficultySelection(true));
 
-        CreateMobileModeToggle(parent);
+        mobileModeToggle = CreateMobileModeToggle(
+            parent,
+            new Vector2(0.84f, 0.07f),
+            new Vector2(300f, 54f));
         selectedPlayer = Mathf.Clamp(PlayerPrefs.GetInt(SelectedPlayerKey, 0), 0, 1);
         SelectPlayer(selectedPlayer, false);
     }
@@ -843,11 +1345,6 @@ public class FrontEndSceneController : MonoBehaviour
 
     private void SetTitleSelection(int menuIndex, bool playSound)
     {
-        if (menuIndex == 1 || menuIndex == 2)
-        {
-            return;
-        }
-
         if (playSound && selectedTitleMenuIndex != menuIndex)
         {
             PlayMenuSelectSe();
@@ -871,12 +1368,9 @@ public class FrontEndSceneController : MonoBehaviour
                 continue;
             }
 
-            bool locked = index == 1 || index == 2;
-            titleMenuTexts[index].color = locked
-                ? titleMenuLockedColor
-                : (index == selectedTitleMenuIndex
-                    ? titleMenuSelectedColor
-                    : titleMenuUnselectedColor);
+            titleMenuTexts[index].color = index == selectedTitleMenuIndex
+                ? titleMenuSelectedColor
+                : titleMenuUnselectedColor;
         }
     }
 
@@ -886,6 +1380,12 @@ public class FrontEndSceneController : MonoBehaviour
         {
             case 0:
                 OpenPlayerSelect();
+                break;
+            case 1:
+                ShowOptionsScreen();
+                break;
+            case 2:
+                ShowPracticeScreen();
                 break;
             case 3:
                 OpenMusicLoom();
@@ -921,14 +1421,14 @@ public class FrontEndSceneController : MonoBehaviour
         return button;
     }
 
-    private void CreateMobileModeToggle(Transform parent)
+    private Toggle CreateMobileModeToggle(Transform parent, Vector2 anchor, Vector2 size)
     {
         GameObject root = new GameObject("MobileModeToggle", typeof(RectTransform));
         root.transform.SetParent(parent, false);
         RectTransform rootRect = root.GetComponent<RectTransform>();
-        rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.84f, 0.07f);
+        rootRect.anchorMin = rootRect.anchorMax = anchor;
         rootRect.pivot = new Vector2(0.5f, 0.5f);
-        rootRect.sizeDelta = new Vector2(300f, 54f);
+        rootRect.sizeDelta = size;
 
         Text label = CreateText(
             "Label",
@@ -953,11 +1453,12 @@ public class FrontEndSceneController : MonoBehaviour
         checkmarkRect.offsetMin = Vector2.zero;
         checkmarkRect.offsetMax = Vector2.zero;
 
-        mobileModeToggle = background.gameObject.AddComponent<Toggle>();
-        mobileModeToggle.targetGraphic = background;
-        mobileModeToggle.graphic = checkmark;
-        mobileModeToggle.SetIsOnWithoutNotify(MobileTouchControls.IsEnabled);
-        mobileModeToggle.onValueChanged.AddListener(SetMobileModeEnabled);
+        Toggle toggle = background.gameObject.AddComponent<Toggle>();
+        toggle.targetGraphic = background;
+        toggle.graphic = checkmark;
+        toggle.SetIsOnWithoutNotify(MobileTouchControls.IsEnabled);
+        toggle.onValueChanged.AddListener(SetMobileModeEnabled);
+        return toggle;
     }
 
     private void SetMobileModeEnabled(bool enabled)
@@ -976,6 +1477,7 @@ public class FrontEndSceneController : MonoBehaviour
 
         PlayerPrefs.SetInt(SelectedPlayerKey, selectedPlayer);
         PlayerPrefs.Save();
+        PracticeRunState.Clear();
         StageRunState.ResetForNewRun();
         DebugStageSessionState.Reset();
         StageSceneTransitionState.Reset();
@@ -1015,7 +1517,7 @@ public class FrontEndSceneController : MonoBehaviour
 
         isTransitioning = true;
         PlayMenuConfirmSe();
-        SceneManager.LoadScene(titleSceneName);
+        SceneManager.LoadScene(string.IsNullOrWhiteSpace(titleSceneName) ? "Title" : titleSceneName);
     }
 
     private void QuitGame()
@@ -1163,6 +1665,12 @@ public class FrontEndSceneController : MonoBehaviour
         }
 
         inputModule.AssignDefaultActions();
+        // FrontEndの方向・決定・取消はUpdate内で一元処理します。
+        // UI Module側にも同じActionを残すと、クリック後に選択されたButtonへSubmitが入り、
+        // PracticeのStage変更と開始などが同一フレームで二重実行されます。
+        inputModule.move = null;
+        inputModule.submit = null;
+        inputModule.cancel = null;
     }
 
     private Image CreateImage(string objectName, Transform parent, Color color)

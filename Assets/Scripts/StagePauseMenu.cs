@@ -106,10 +106,11 @@ public class StagePauseMenu : MonoBehaviour
     private void ReturnToTitle()
     {
         Time.timeScale = 1f;
+        PracticeRunState.Clear();
         StageRunState.ResetForNewRun();
         DebugStageSessionState.Reset();
         StageSceneTransitionState.Reset();
-        SceneManager.LoadScene(titleSceneName);
+        SceneManager.LoadScene(string.IsNullOrWhiteSpace(titleSceneName) ? "Title" : titleSceneName);
     }
 
     private void EnsureMenuCreated()

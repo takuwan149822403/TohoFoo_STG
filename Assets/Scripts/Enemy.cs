@@ -47,6 +47,11 @@ public class Enemy : MonoBehaviour
     private float stageNextBulletTime;
     private float stageBulletInterval = 1.2f;
     private float stageBulletSpawnYOffset = -0.35f;
+    private SpriteRenderer[] combatFeedbackRenderers;
+    private Color[] combatFeedbackBaseColors;
+    private float combatHitFlashRemaining;
+    private bool combatHitFlashVisible;
+    private bool defeatAfterimageSpawned;
 
     // 派生Enemyからだけ使える参照です。publicにしないことで外部からの変更を防ぎます。
     protected Player TargetPlayer => targetPlayer;
@@ -205,10 +210,13 @@ public class Enemy : MonoBehaviour
             // スポーン位置に留まって射撃する敵なので、重力の影響を受けないようにします。
             enemyRigidbody.gravityScale = 0f;
         }
+
+        CacheCombatFeedbackRenderers();
     }
 
     protected virtual void Update()
     {
+        UpdateCombatHitFlash();
         MoveEnemy();
         UpdateStageDefinitionBullet();
 
@@ -384,6 +392,7 @@ public class Enemy : MonoBehaviour
     protected virtual void OnDisable()
     {
         StationaryStageEnemies.Remove(this);
+        RestoreCombatFeedbackColors();
     }
 
     private float GetMiddleDownExitY()
@@ -626,6 +635,11 @@ public class Enemy : MonoBehaviour
     {
         health -= damage;
 
+        if (damage > 0)
+        {
+            BeginCombatHitFlash();
+        }
+
         if (health <= 0)
         {
             Defeat();
@@ -648,13 +662,122 @@ public class Enemy : MonoBehaviour
         DropItem();
         if (DestroyImmediatelyOnDefeat)
         {
+            SpawnDefeatAfterimage();
             Destroy(gameObject);
         }
     }
 
+    private void CacheCombatFeedbackRenderers()
+    {
+        // Bossは専用のフェーズ/撃破演出を持つため、汎用フィードバックの対象外にします。
+        if (this is BossA)
+        {
+            return;
+        }
+
+        combatFeedbackRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+        combatFeedbackBaseColors = new Color[combatFeedbackRenderers.Length];
+        for (int i = 0; i < combatFeedbackRenderers.Length; i++)
+        {
+            SpriteRenderer renderer = combatFeedbackRenderers[i];
+            combatFeedbackBaseColors[i] = renderer != null ? renderer.color : Color.white;
+        }
+    }
+
+    private void BeginCombatHitFlash()
+    {
+        if (this is BossA)
+        {
+            return;
+        }
+
+        if (combatFeedbackRenderers == null || combatFeedbackBaseColors == null)
+        {
+            CacheCombatFeedbackRenderers();
+        }
+
+        combatHitFlashRemaining = EnemyCombatFeedback.HitFlashDurationSeconds;
+        combatHitFlashVisible = true;
+        ApplyCombatHitFlash(1f);
+    }
+
+    private void UpdateCombatHitFlash()
+    {
+        if (!combatHitFlashVisible)
+        {
+            return;
+        }
+
+        combatHitFlashRemaining -= Time.deltaTime;
+        if (combatHitFlashRemaining <= 0f)
+        {
+            RestoreCombatFeedbackColors();
+            return;
+        }
+
+        float strength = Mathf.SmoothStep(
+            0f,
+            1f,
+            combatHitFlashRemaining / EnemyCombatFeedback.HitFlashDurationSeconds);
+        ApplyCombatHitFlash(strength);
+    }
+
+    private void ApplyCombatHitFlash(float strength)
+    {
+        if (combatFeedbackRenderers == null || combatFeedbackBaseColors == null)
+        {
+            return;
+        }
+
+        int rendererCount = Mathf.Min(combatFeedbackRenderers.Length, combatFeedbackBaseColors.Length);
+        for (int i = 0; i < rendererCount; i++)
+        {
+            SpriteRenderer renderer = combatFeedbackRenderers[i];
+            if (renderer != null)
+            {
+                renderer.color = EnemyCombatFeedback.EvaluateHitFlash(
+                    combatFeedbackBaseColors[i],
+                    strength);
+            }
+        }
+    }
+
+    private void RestoreCombatFeedbackColors()
+    {
+        combatHitFlashRemaining = 0f;
+        combatHitFlashVisible = false;
+        if (combatFeedbackRenderers == null || combatFeedbackBaseColors == null)
+        {
+            return;
+        }
+
+        int rendererCount = Mathf.Min(combatFeedbackRenderers.Length, combatFeedbackBaseColors.Length);
+        for (int i = 0; i < rendererCount; i++)
+        {
+            SpriteRenderer renderer = combatFeedbackRenderers[i];
+            if (renderer != null)
+            {
+                renderer.color = combatFeedbackBaseColors[i];
+            }
+        }
+    }
+
+    private void SpawnDefeatAfterimage()
+    {
+        if (defeatAfterimageSpawned || this is BossA)
+        {
+            return;
+        }
+
+        defeatAfterimageSpawned = true;
+        EnemyCombatFeedback.TrySpawnDefeatAfterimage(combatFeedbackRenderers);
+    }
+
     private void DropItem()
     {
-        int dropCount = this is BossA ? 1 : 10;
+        // 通常敵は3個へ集約し、Power成長速度はPowerItem側の値で維持します。
+        // 画面上のItem数を70%削減しつつ、撃破時の読みやすい報酬塊にします。
+        int dropCount = this is BossA ? 1 : 3;
         for (int i = 0; i < dropCount; i++)
         {
             ItemBase itemPrefab = gameManager != null

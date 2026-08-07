@@ -94,7 +94,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   fallSpeed: 2
   attractSpeed: 12
-  powerValue: 0.03
+  powerValue: 0.1
 --- !u!1 &9018849073156685723
 GameObject:
   m_ObjectHideFlags: 0

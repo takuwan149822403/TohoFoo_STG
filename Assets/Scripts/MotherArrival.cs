@@ -25,20 +25,35 @@ public sealed class MotherArrival : MonoBehaviour
     [SerializeField, Min(0.1f)] private float enemyAvoidanceRadius = 0.65f;
     [SerializeField, Min(0f)] private float itemSpawnRadius = 0.7f;
     [SerializeField, Min(0f)] private float itemSpawnTopOffset = 0.25f;
+    [SerializeField, Min(1)] private int rewardIntervalFrames = 30;
+    [SerializeField, Min(0)] private int maxRewardItemCount = 10;
     [SerializeField, Min(1)] private int approachFrames = 180;
     [SerializeField, Min(0.1f)] private float patrolRadius = 1.1f;
     [SerializeField, Min(1)] private int departureFrames = 90;
     [SerializeField] private AudioClip movementSe;
     [SerializeField, Range(0f, 1f)] private float movementSeVolume = 1f;
 
-    private const int StandardRewardIntervalFrames = 5;
-    private const int RainbowRewardIntervalFrames = 10;
     private const int GreenBombRequiredContactFrames = 300;
     private const int ProjectileRetryIntervalFrames = 30;
     private const float ReferenceFramesPerSecond = 60f;
     private const float WaypointArrivalDistance = 0.12f;
     // 敵弾（既定のsortingOrder 0）より背面に置き、弾道を隠さないようにします。
     private const int AuraSortingOrder = -3;
+
+    // 虹カーチャンのScore/Powerが左右どちらかへ偏らない、固定の出現順です。
+    private static readonly float[] RewardHorizontalOffsetPattern =
+    {
+        0f,
+        0f,
+        -0.35f,
+        0.35f,
+        0.35f,
+        -0.35f,
+        -0.75f,
+        0.75f,
+        0.75f,
+        -0.75f
+    };
 
     private static Sprite auraSprite;
     private static AudioSource sharedMovementAudioSource;
@@ -68,8 +83,8 @@ public sealed class MotherArrival : MonoBehaviour
     private Color initialAuraOutlineColor;
     private float elapsedFrames;
     private float departureElapsedFrames;
-    private float contactFrames;
-    private float greenTotalContactFrames;
+    private float totalContactFrames;
+    private int spawnedRewardItemCount;
     private bool initialized;
     private bool isPatrolling;
     private bool isDeparting;
@@ -237,38 +252,45 @@ public sealed class MotherArrival : MonoBehaviour
 
         if (!playerInside)
         {
-            contactFrames = 0;
             return;
         }
 
-        float previousContactFrames = contactFrames;
-        contactFrames += logicalFrameDelta;
+        float previousContactFrames = totalContactFrames;
+        totalContactFrames += logicalFrameDelta;
         if (motherType == MotherArrivalType.Green)
         {
-            greenTotalContactFrames += logicalFrameDelta;
             return;
         }
 
-        int rewardIntervalFrames = motherType == MotherArrivalType.Rainbow
-            ? RainbowRewardIntervalFrames
-            : StandardRewardIntervalFrames;
-        int previousRewardCount = Mathf.FloorToInt(previousContactFrames / rewardIntervalFrames);
-        int currentRewardCount = Mathf.FloorToInt(contactFrames / rewardIntervalFrames);
+        int safeRewardIntervalFrames = Mathf.Max(1, rewardIntervalFrames);
+        int safeMaxRewardItemCount = Mathf.Max(0, maxRewardItemCount);
+        int previousRewardCount = Mathf.FloorToInt(previousContactFrames / safeRewardIntervalFrames);
+        int currentRewardCount = Mathf.FloorToInt(totalContactFrames / safeRewardIntervalFrames);
         for (int rewardIndex = previousRewardCount; rewardIndex < currentRewardCount; rewardIndex++)
         {
+            if (spawnedRewardItemCount >= safeMaxRewardItemCount)
+            {
+                break;
+            }
+
+            ItemBase rewardPrefab = null;
             if (motherType == MotherArrivalType.Blue)
             {
-                SpawnItem(scoreItemPrefab);
+                rewardPrefab = scoreItemPrefab;
             }
             else if (motherType == MotherArrivalType.Orange)
             {
-                SpawnItem(powerItemPrefab);
+                rewardPrefab = powerItemPrefab;
             }
             else if (motherType == MotherArrivalType.Rainbow)
             {
-                SpawnItem(scoreItemPrefab);
-                SpawnItem(powerItemPrefab);
+                rewardPrefab = spawnedRewardItemCount % 2 == 0
+                    ? scoreItemPrefab
+                    : powerItemPrefab;
             }
+
+            SpawnItem(rewardPrefab, spawnedRewardItemCount);
+            spawnedRewardItemCount++;
         }
     }
 
@@ -277,7 +299,7 @@ public sealed class MotherArrival : MonoBehaviour
         Collider2D[] overlaps = Physics2D.OverlapCircleAll(transform.position, auraRadius);
         for (int i = 0; i < overlaps.Length; i++)
         {
-            MonoBehaviour projectile = ResolveProjectile(overlaps[i]);
+            MonoBehaviour projectile = ResolveHostileProjectile(overlaps[i]);
             if (projectile == null)
             {
                 continue;
@@ -321,17 +343,11 @@ public sealed class MotherArrival : MonoBehaviour
         }
     }
 
-    private static MonoBehaviour ResolveProjectile(Collider2D other)
+    private static MonoBehaviour ResolveHostileProjectile(Collider2D other)
     {
         if (other == null)
         {
             return null;
-        }
-
-        PlayerBullet playerBullet = other.GetComponentInParent<PlayerBullet>();
-        if (playerBullet != null)
-        {
-            return playerBullet;
         }
 
         EnemyBullet enemyBullet = other.GetComponentInParent<EnemyBullet>();
@@ -350,14 +366,15 @@ public sealed class MotherArrival : MonoBehaviour
         return curvedLaser;
     }
 
-    private void SpawnItem(ItemBase itemPrefab)
+    private void SpawnItem(ItemBase itemPrefab, int sequenceIndex)
     {
         if (itemPrefab == null)
         {
             return;
         }
 
-        float horizontalOffset = UnityEngine.Random.Range(-itemSpawnRadius, itemSpawnRadius);
+        int patternIndex = Mathf.Abs(sequenceIndex) % RewardHorizontalOffsetPattern.Length;
+        float horizontalOffset = RewardHorizontalOffsetPattern[patternIndex] * itemSpawnRadius;
         Vector3 spawnPosition = transform.position + new Vector3(
             horizontalOffset,
             auraRadius + itemSpawnTopOffset,
@@ -580,7 +597,6 @@ public sealed class MotherArrival : MonoBehaviour
         {
             arrivalAudioManager.PlayMotherDepartSe();
         }
-        contactFrames = 0;
         departureElapsedFrames = 0;
         departureStartPosition = transform.position;
         Bounds bounds = GetPlayAreaBounds();
@@ -590,9 +606,9 @@ public sealed class MotherArrival : MonoBehaviour
             transform.position.z);
 
         if (motherType == MotherArrivalType.Green
-            && greenTotalContactFrames >= GreenBombRequiredContactFrames)
+            && totalContactFrames >= GreenBombRequiredContactFrames)
         {
-            SpawnItem(bombItemPrefab);
+            SpawnItem(bombItemPrefab, 0);
         }
     }
 

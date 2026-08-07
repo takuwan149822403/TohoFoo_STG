@@ -120,6 +120,7 @@ public class BossA : Enemy
     private int spellStartHitCount;
     private int spellStartBombUseCount;
     private TextMesh spellTimerText;
+    private TextMesh spellBonusText;
     private TextMesh spellNameText;
     private GameObject spellStatusRoot;
     private Coroutine activeBulletPatternCoroutine;
@@ -678,6 +679,17 @@ public class BossA : Enemy
             spellTimerText.text = displayedSeconds.ToString("00");
         }
 
+        if (spellBonusText != null)
+        {
+            bool captureEligible = IsActiveSpellCaptureEligible();
+            spellBonusText.text = captureEligible
+                ? $"BONUS  {CalculateSpellCaptureBonus(activeSpellCardPattern):N0}"
+                : "BONUS  FAILED";
+            spellBonusText.color = captureEligible
+                ? new Color(0.46f, 0.86f, 0.94f, 0.82f)
+                : new Color(1f, 0.34f, 0.3f, 0.9f);
+        }
+
         if (displayedSeconds > 0
             && displayedSeconds <= 5
             && displayedSeconds != lastSpellTimerWarningSecond)
@@ -705,10 +717,7 @@ public class BossA : Enemy
         }
 
         MidBossBulletPatternDefinition endedPattern = activeSpellCardPattern;
-        bool awardBonus = !completedByTimeout
-            && GameManager != null
-            && GameManager.PlayerEnemyBulletHitCount == spellStartHitCount
-            && GameManager.BombUseCount == spellStartBombUseCount;
+        bool awardBonus = !completedByTimeout && IsActiveSpellCaptureEligible();
 
         if (AudioManager.Instance != null)
         {
@@ -745,7 +754,7 @@ public class BossA : Enemy
 
         if (awardBonus && endedPattern.spellBonusScore > 0)
         {
-            GameManager.AddScore(endedPattern.spellBonusScore);
+            GameManager.AddScore(CalculateSpellCaptureBonus(endedPattern));
         }
 
         if (!completedByTimeout)
@@ -761,6 +770,28 @@ public class BossA : Enemy
 
         SetCurrentHealthFromPercent(endedPattern.spellTimeoutHpPercent);
         activeStagePattern = null;
+    }
+
+    private int CalculateSpellCaptureBonus(MidBossBulletPatternDefinition spellPattern)
+    {
+        if (spellPattern == null || spellPattern.spellBonusScore <= 0)
+        {
+            return 0;
+        }
+
+        float timeLimit = Mathf.Max(1f, spellPattern.spellTimeLimitSeconds);
+        float remainingRatio = Mathf.Clamp01((spellCardEndTime - Time.time) / timeLimit);
+        float speedRewardMultiplier = 0.25f + remainingRatio * 0.75f;
+        int roundedBonus = Mathf.RoundToInt(
+            spellPattern.spellBonusScore * speedRewardMultiplier / 100f) * 100;
+        return Mathf.Clamp(roundedBonus, 0, spellPattern.spellBonusScore);
+    }
+
+    private bool IsActiveSpellCaptureEligible()
+    {
+        return GameManager != null
+            && GameManager.PlayerEnemyBulletHitCount == spellStartHitCount
+            && GameManager.BombUseCount == spellStartBombUseCount;
     }
 
     private void CreateSpellCardTimer(MidBossBulletPatternDefinition spellPattern)
@@ -800,6 +831,18 @@ public class BossA : Enemy
         spellTimerText.color = new Color(0.94f, 0.91f, 0.86f, 0.86f);
         JapaneseFontReference.ApplyTo(spellTimerText);
         spellTimerText.GetComponent<MeshRenderer>().sortingOrder = spellPattern.spellCutInSortingOrder + 2;
+
+        spellBonusText = new GameObject("SpellCardBonus").AddComponent<TextMesh>();
+        spellBonusText.transform.SetParent(root.transform, false);
+        spellBonusText.transform.localPosition = new Vector3(0f, -0.58f, 0f);
+        spellBonusText.anchor = TextAnchor.MiddleLeft;
+        spellBonusText.alignment = TextAlignment.Left;
+        spellBonusText.characterSize = 0.035f;
+        spellBonusText.fontSize = 56;
+        spellBonusText.color = new Color(0.46f, 0.86f, 0.94f, 0.82f);
+        JapaneseFontReference.ApplyTo(spellBonusText);
+        spellBonusText.GetComponent<MeshRenderer>().sortingOrder = spellPattern.spellCutInSortingOrder + 2;
+        spellBonusText.text = $"BONUS  {spellPattern.spellBonusScore:N0}";
     }
 
     private void DestroySpellCardTimer()
@@ -812,6 +855,7 @@ public class BossA : Enemy
         spellStatusRoot = null;
         spellNameText = null;
         spellTimerText = null;
+        spellBonusText = null;
     }
 
     private System.Collections.IEnumerator KeepSpellStatusOutsidePlayerArea()

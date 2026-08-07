@@ -18,8 +18,8 @@ MonoBehaviour:
     difficulties:
     - difficulty: 0
       bulletSpeedMultiplier: 0.88
-      enemyCountMultiplier: 0.82
-      enemySpawnIntervalMultiplier: 1.08
+      enemyCountMultiplier: 1
+      enemySpawnIntervalMultiplier: 1
       enemyFireIntervalMultiplier: 1.1
       enemyWayCountBonus: -2
       bossFireIntervalMultiplier: 1.12
@@ -36,8 +36,8 @@ MonoBehaviour:
       bossAdditionalBulletCount: 0
     - difficulty: 2
       bulletSpeedMultiplier: 1.1
-      enemyCountMultiplier: 1.18
-      enemySpawnIntervalMultiplier: 0.94
+      enemyCountMultiplier: 1
+      enemySpawnIntervalMultiplier: 1
       enemyFireIntervalMultiplier: 0.92
       enemyWayCountBonus: 2
       bossFireIntervalMultiplier: 0.92
@@ -45,8 +45,8 @@ MonoBehaviour:
       bossAdditionalBulletCount: 2
     - difficulty: 3
       bulletSpeedMultiplier: 1.22
-      enemyCountMultiplier: 1.38
-      enemySpawnIntervalMultiplier: 0.86
+      enemyCountMultiplier: 1
+      enemySpawnIntervalMultiplier: 1
       enemyFireIntervalMultiplier: 0.82
       enemyWayCountBonus: 4
       bossFireIntervalMultiplier: 0.82

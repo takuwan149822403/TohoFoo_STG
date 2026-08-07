@@ -53,6 +53,10 @@ sysinfo.txt
 /[Tt]est[Rr]esults/
 /[Cc]overage[Rr]eport/
 
+# Python helper cache
+__pycache__/
+*.py[cod]
+
 # Windows generated files
 [Tt]humbs.db
 [Tt]humbs.db:encryptable

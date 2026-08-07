@@ -95,8 +95,8 @@ public class StageDifficultyDefinition
                 {
                     difficulty = difficulty,
                     bulletSpeedMultiplier = 0.88f,
-                    enemyCountMultiplier = 0.82f,
-                    enemySpawnIntervalMultiplier = 1.08f,
+                    enemyCountMultiplier = 1f,
+                    enemySpawnIntervalMultiplier = 1f,
                     enemyFireIntervalMultiplier = 1.1f,
                     enemyWayCountBonus = -2,
                     bossFireIntervalMultiplier = 1.12f,
@@ -108,8 +108,8 @@ public class StageDifficultyDefinition
                 {
                     difficulty = difficulty,
                     bulletSpeedMultiplier = 1.1f,
-                    enemyCountMultiplier = 1.18f,
-                    enemySpawnIntervalMultiplier = 0.94f,
+                    enemyCountMultiplier = 1f,
+                    enemySpawnIntervalMultiplier = 1f,
                     enemyFireIntervalMultiplier = 0.92f,
                     enemyWayCountBonus = 2,
                     bossFireIntervalMultiplier = 0.92f,
@@ -121,8 +121,8 @@ public class StageDifficultyDefinition
                 {
                     difficulty = difficulty,
                     bulletSpeedMultiplier = 1.22f,
-                    enemyCountMultiplier = 1.38f,
-                    enemySpawnIntervalMultiplier = 0.86f,
+                    enemyCountMultiplier = 1f,
+                    enemySpawnIntervalMultiplier = 1f,
                     enemyFireIntervalMultiplier = 0.82f,
                     enemyWayCountBonus = 4,
                     bossFireIntervalMultiplier = 0.82f,

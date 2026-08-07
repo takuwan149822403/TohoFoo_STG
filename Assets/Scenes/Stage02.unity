@@ -1537,8 +1537,8 @@ MonoBehaviour:
   gameplayTargetFrameRate: 60
   initialLife: 5
   initialBomb: 1
-  firstLifeUpScore: 15000
-  lifeUpScoreStepMultiplier: 1.5
+  firstLifeUpScore: 400000
+  lifeUpScoreStepMultiplier: 2.5
   lifeText: {fileID: 1581298884}
   scoreText: {fileID: 193530018}
   powerText: {fileID: 477396136}

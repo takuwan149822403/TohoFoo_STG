@@ -31,10 +31,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int initialBomb = 1;
 
     // 最初の1UPに必要なScoreです。
-    [SerializeField] private int firstLifeUpScore = 15000;
+    [SerializeField] private int firstLifeUpScore = 400000;
 
     // 1UPに必要な追加Scoreが前回の何倍になるかです。
-    [SerializeField] private float lifeUpScoreStepMultiplier = 1.5f;
+    [SerializeField] private float lifeUpScoreStepMultiplier = 2.5f;
 
     // 現在Lifeを表示するUIテキストです。
     [SerializeField] private TextMeshProUGUI lifeText;
@@ -174,6 +174,7 @@ public class GameManager : MonoBehaviour
     [Header("Stage Progression")]
     [SerializeField] private string nextStageSceneName = "";
     [SerializeField] private string demoEndingSceneName = "TaikenbanEnding";
+    [SerializeField] private string titleSceneName = "Title";
     [SerializeField, Min(0)] private int nextStageLoadDelayFrames = 240;
     [SerializeField, Min(2)] private int stageTransitionFrames = 120;
 
@@ -196,6 +197,9 @@ public class GameManager : MonoBehaviour
     private const ushort LargeEnemyBulletFallbackPrefabId = 2;
     private const long LargeBulletIsolationFrames = 300;
     private const long FinalWaveToBossWaitFrames = 60;
+    private const int PracticeInitialLife = 3;
+    private const int PracticeFullStageBomb = 2;
+    private const int PracticeBossBomb = 3;
     private const string Stage01RoadBackgroundVideo = "BackgroundVideos/stage01_road.webm";
     private const string Stage01BossBackgroundVideo = "BackgroundVideos/stage01_boss.webm";
     private const string Stage01SpellBackgroundVideo = "BackgroundVideos/stage01_spell.webm";
@@ -220,12 +224,14 @@ public class GameManager : MonoBehaviour
     private int currentGraze;
     private int nextGrazeEventThreshold = 100;
     private bool grazeEventFlag;
-    private int nextMotherArrivalGrazeThreshold = 30;
-    private int activeMotherArrivalCount;
+    // カーチャン襲来は同時に1体までとし、活動中は次の1回分だけREADYとして保持します。
+    private int motherArrivalCharge;
+    private MotherArrival activeMotherArrival;
     private int currentBomb;
     private int playerEnemyBulletHitCount;
     private int bombUseCount;
     private float currentPower;
+    private float pendingRespawnPowerRecovery;
     private int nextLifeUpScore;
     private int nextLifeUpScoreStep;
     // Boss戦中かどうかを管理します。
@@ -263,8 +269,13 @@ public class GameManager : MonoBehaviour
     private Image motherPreviewFrame;
     private Image motherPreviewPortrait;
     private TextMeshProUGUI motherPreviewQuestion;
+    private TextMeshProUGUI motherPreviewStatusText;
+    private Image motherChargeFill;
     private MotherArrival nextMotherArrivalPrefab;
+    private bool motherPrefabWarningShown;
     private GameplayNotificationPresenter gameplayNotificationPresenter;
+    private bool practiceMode;
+    private PracticeRunRequest practiceRequest;
 
     public bool DebugPreviewMode => debugPreviewMode;
     public StageDebugRunTarget DebugRunTarget => debugRunTarget;
@@ -285,6 +296,12 @@ public class GameManager : MonoBehaviour
     {
         ConfigureRuntimeFrameTiming();
         FitPlayAreaToVisibleCamera();
+        practiceMode = PracticeRunState.TryGetForStage(GetConfiguredStageNumber(), out practiceRequest);
+        if (practiceMode)
+        {
+            // 開発用Previewの状態が残っていても、製品用Practiceでは被弾・等速・GUIなしを保証します。
+            DebugStageSessionState.Reset();
+        }
         RestoreDebugStageSession();
         EnsureDebugPreviewController();
         PrepareInitialStageBackground();
@@ -435,6 +452,15 @@ public class GameManager : MonoBehaviour
     private void LateUpdate()
     {
         UpdateNextMotherPreviewPosition();
+
+        // 終了コールバック内で次の個体を生成するとScene破棄中にも生成され得るため、
+        // READY分の連続襲来は次のフレームで開始します。
+        if (!isDialoguePlaying
+            && activeMotherArrival == null
+            && motherArrivalCharge >= Mathf.Max(1, motherArrivalGrazeStep))
+        {
+            TrySpawnMotherArrival();
+        }
     }
 
     private void StartStageContent()
@@ -456,6 +482,15 @@ public class GameManager : MonoBehaviour
         if (useExternalStageFile)
         {
             stageRoutine = StartCoroutine(LoadStageDefinitionAndRun());
+        }
+        else if (practiceMode
+            && practiceRequest.StartsAtBoss)
+        {
+            // 外部ファイルを使わないSceneでも、Fallback定義があればBoss Practiceを成立させます。
+            StageDefinition practiceStage = fallbackStageDefinition != null
+                ? fallbackStageDefinition.Data
+                : null;
+            stageRoutine = StartCoroutine(RunPracticeBoss(practiceStage));
         }
         else
         {
@@ -601,14 +636,16 @@ public class GameManager : MonoBehaviour
     private void InitializeStageRunValues()
     {
         ushort stageNumber = GetConfiguredStageNumber();
-        if (StageRunState.TryGetCheckpoint(stageNumber, out StageRunSnapshot snapshot))
+        if (!practiceMode && StageRunState.TryGetCheckpoint(stageNumber, out StageRunSnapshot snapshot))
         {
             currentScore = snapshot.Score;
             currentGraze = snapshot.Graze;
             nextGrazeEventThreshold = (currentGraze / 100 + 1) * 100;
             grazeEventFlag = (currentGraze / 100) % 2 != 0;
-            nextMotherArrivalGrazeThreshold = (currentGraze / Mathf.Max(1, motherArrivalGrazeStep) + 1)
-                * Mathf.Max(1, motherArrivalGrazeStep);
+            motherArrivalCharge = Mathf.Clamp(
+                snapshot.MotherArrivalCharge,
+                0,
+                Mathf.Max(1, motherArrivalGrazeStep));
             currentLife = snapshot.Life;
             currentBomb = snapshot.Bomb;
             currentPower = snapshot.Power;
@@ -617,14 +654,16 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        currentLife = initialLife;
+        currentLife = practiceMode ? PracticeInitialLife : initialLife;
         currentScore = 0;
         currentGraze = 0;
         nextGrazeEventThreshold = 100;
         grazeEventFlag = false;
-        nextMotherArrivalGrazeThreshold = Mathf.Max(1, motherArrivalGrazeStep);
-        currentBomb = initialBomb;
-        currentPower = 0f;
+        motherArrivalCharge = 0;
+        currentBomb = practiceMode
+            ? (practiceRequest.StartsAtBoss ? PracticeBossBomb : PracticeFullStageBomb)
+            : initialBomb;
+        currentPower = practiceMode && practiceRequest.StartsAtBoss ? 5f : 0f;
         nextLifeUpScore = Mathf.Max(1, firstLifeUpScore);
         nextLifeUpScoreStep = nextLifeUpScore;
     }
@@ -667,7 +706,9 @@ public class GameManager : MonoBehaviour
 
         // Playerが敵弾に当たったらPlayerを消滅させ、Lifeを1減らします。
         playerEnemyBulletHitCount++;
+        float powerBeforeHit = currentPower;
         currentPower = Mathf.Max(0f, currentPower - 0.5f);
+        pendingRespawnPowerRecovery = powerBeforeHit - currentPower;
         UpdatePowerText();
         Destroy(currentPlayer.gameObject);
         currentPlayer = null;
@@ -707,13 +748,21 @@ public class GameManager : MonoBehaviour
         }
 
         Vector3 centerPosition = currentPlayer.transform.position + Vector3.up * 0.25f;
-        const int itemCount = 10;
+        float powerPerItem = Mathf.Max(0.01f, powerItemPrefab.PowerValue);
+        int itemCount = Mathf.FloorToInt(
+            (Mathf.Max(0f, pendingRespawnPowerRecovery) + 0.0001f) / powerPerItem);
+        pendingRespawnPowerRecovery = 0f;
+        if (itemCount <= 0)
+        {
+            return;
+        }
+
         const float fanRadius = 1.2f;
         const float startAngle = 15f;
         const float endAngle = 165f;
         for (int i = 0; i < itemCount; i++)
         {
-            float rate = i / (float)(itemCount - 1);
+            float rate = itemCount == 1 ? 0.5f : i / (float)(itemCount - 1);
             float radians = Mathf.Lerp(startAngle, endAngle, rate) * Mathf.Deg2Rad;
             Vector3 offset = new Vector3(Mathf.Cos(radians), Mathf.Sin(radians), 0f) * fanRadius;
             Instantiate(powerItemPrefab, centerPosition + offset, Quaternion.identity);
@@ -764,6 +813,13 @@ public class GameManager : MonoBehaviour
 
         if (loadedStageDefinition == null)
         {
+            if (practiceMode)
+            {
+                Debug.LogWarning($"Practice用ステージ定義を読めないためTitleへ戻ります。{loadError}");
+                yield return ReturnPracticeToTitle(0.75f);
+                yield break;
+            }
+
             Debug.LogWarning($"外部ステージファイルを読めませんでした。従来のランダム敵生成に戻します。{loadError}");
             StartCoroutine(SpawnEnemyLoop());
             yield break;
@@ -771,7 +827,48 @@ public class GameManager : MonoBehaviour
 
         MergeStagePresentationSettingsFromFallback(loadedStageDefinition);
         ApplyStagePresentation(loadedStageDefinition.stageNumber);
-        yield return RunStageDefinition(loadedStageDefinition);
+        if (practiceMode && practiceRequest.StartsAtBoss)
+        {
+            yield return RunPracticeBoss(loadedStageDefinition);
+        }
+        else
+        {
+            yield return RunStageDefinition(loadedStageDefinition);
+        }
+    }
+
+    private IEnumerator RunPracticeBoss(StageDefinition stage)
+    {
+        if (stage == null || stage.boss == null || !stage.boss.enabled)
+        {
+            Debug.LogWarning("Boss Practice用のBoss設定がありません。");
+            yield return ReturnPracticeToTitle(0.75f);
+            yield break;
+        }
+
+        GameDifficultyRuntime.Configure(stage);
+        currentPower = 5f;
+        currentBomb = Mathf.Max(currentBomb, 3);
+        if (currentPlayer != null)
+        {
+            currentPlayer.SetPower(currentPower);
+        }
+        UpdatePowerText();
+        UpdateBombText();
+
+        yield return WaitForPlayerBeforeBoss();
+        SpawnStageBoss(stage.boss, playIntroDialogue: false);
+        if (!isBossActive)
+        {
+            Debug.LogWarning("Boss Practice用のBossを生成できないためTitleへ戻ります。");
+            yield return ReturnPracticeToTitle(0.75f);
+            yield break;
+        }
+
+        while (isBossActive || isDialoguePlaying)
+        {
+            yield return null;
+        }
     }
 
     private void ApplyStagePresentation(ushort stageNumber)
@@ -1009,7 +1106,9 @@ public class GameManager : MonoBehaviour
                     yield break;
                 }
 
-                SpawnStageMidBoss(stage.midBoss, playIntroDialogue: !debugPreviewMode || debugPlayBossDialogue);
+                SpawnStageMidBoss(
+                    stage.midBoss,
+                    playIntroDialogue: !practiceMode && (!debugPreviewMode || debugPlayBossDialogue));
                 while (isBossActive || isDialoguePlaying)
                 {
                     yield return null;
@@ -1030,7 +1129,9 @@ public class GameManager : MonoBehaviour
                 yield break;
             }
 
-            SpawnStageBoss(stage.boss, playIntroDialogue: !debugPreviewMode || debugPlayBossDialogue);
+            SpawnStageBoss(
+                stage.boss,
+                playIntroDialogue: !practiceMode && (!debugPreviewMode || debugPlayBossDialogue));
             while (isBossActive || isDialoguePlaying)
             {
                 yield return null;
@@ -1731,25 +1832,39 @@ public class GameManager : MonoBehaviour
         }
 
         int grazeStep = Mathf.Max(1, motherArrivalGrazeStep);
-        while (currentGraze >= nextMotherArrivalGrazeThreshold)
+        motherArrivalCharge = Mathf.Min(grazeStep, motherArrivalCharge + amount);
+        if (activeMotherArrival == null && motherArrivalCharge >= grazeStep)
         {
-            SpawnMotherArrival();
-            nextMotherArrivalGrazeThreshold += grazeStep;
+            TrySpawnMotherArrival();
         }
 
         UpdateGrazeText();
+        UpdateMotherArrivalGauge();
     }
 
-    private void SpawnMotherArrival()
+    private bool TrySpawnMotherArrival()
     {
+        if (activeMotherArrival != null)
+        {
+            return false;
+        }
+
         MotherArrival selectedPrefab = nextMotherArrivalPrefab != null
             ? nextMotherArrivalPrefab
             : SelectRandomMotherArrivalPrefab();
         if (selectedPrefab == null)
         {
-            Debug.LogWarning("Mother Arrivalプレハブが設定されていないため、襲来を生成できません。");
-            return;
+            if (!motherPrefabWarningShown)
+            {
+                Debug.LogWarning("Mother Arrivalプレハブが設定されていないため、襲来を生成できません。");
+                motherPrefabWarningShown = true;
+            }
+
+            UpdateMotherArrivalGauge();
+            return false;
         }
+
+        motherPrefabWarningShown = false;
 
         // 予告済みの個体を消費した時点で次を抽選し、表示内容と実際の出現順を一致させます。
         nextMotherArrivalPrefab = SelectRandomMotherArrivalPrefab();
@@ -1757,8 +1872,10 @@ public class GameManager : MonoBehaviour
 
         Vector3 spawnPosition = GetMotherSpawnPosition();
         MotherArrival arrival = Instantiate(selectedPrefab, spawnPosition, Quaternion.identity);
-        activeMotherArrivalCount++;
+        activeMotherArrival = arrival;
+        motherArrivalCharge = 0;
         ApplyMotherGrazeRangeMultiplier();
+        UpdateMotherArrivalGauge();
         arrival.Initialize(
             this,
             playerAreaCollider,
@@ -1766,6 +1883,7 @@ public class GameManager : MonoBehaviour
             powerItemPrefab,
             bombItemPrefab,
             OnMotherArrivalFinished);
+        return true;
     }
 
     private MotherArrival SelectRandomMotherArrivalPrefab()
@@ -1832,8 +1950,14 @@ public class GameManager : MonoBehaviour
 
     private void OnMotherArrivalFinished(MotherArrival arrival)
     {
-        activeMotherArrivalCount = Mathf.Max(0, activeMotherArrivalCount - 1);
+        if (arrival != activeMotherArrival)
+        {
+            return;
+        }
+
+        activeMotherArrival = null;
         ApplyMotherGrazeRangeMultiplier();
+        UpdateMotherArrivalGauge();
     }
 
     private void ApplyMotherGrazeRangeMultiplier()
@@ -1843,7 +1967,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        float multiplier = activeMotherArrivalCount > 0 ? motherArrivalGrazeMultiplier : 1f;
+        float multiplier = activeMotherArrival != null ? motherArrivalGrazeMultiplier : 1f;
         currentPlayer.SetGrazeRangeMultiplier(multiplier);
     }
 
@@ -1894,7 +2018,7 @@ public class GameManager : MonoBehaviour
             {
                 isDialoguePlaying = true;
                 StartCoroutine(PlayBossADefeatDialogueAfterExplosion(
-                    !debugPreviewMode || debugPlayBossDialogue));
+                    !practiceMode && (!debugPreviewMode || debugPlayBossDialogue)));
             }
 
             activeBossIsFinalBoss = false;
@@ -1912,8 +2036,8 @@ public class GameManager : MonoBehaviour
 
         if (!(enemy is BossA) && currentPower < 5f)
         {
-            // 10個ドロップの先頭7個をPower、残り3個をScoreにします。
-            if (dropIndex < 7)
+            // 3個ドロップの先頭2個をPower、残り1個をScoreにします。
+            if (dropIndex < 2)
             {
                 return powerItemPrefab != null ? (ItemBase)powerItemPrefab : fallbackItemPrefab;
             }
@@ -1931,8 +2055,14 @@ public class GameManager : MonoBehaviour
 
     public void SpawnBossGaugeBreakItems(Vector3 centerPosition)
     {
-        int totalCount = 20;
-        int powerCount = Random.Range(0, totalCount + 1);
+        const int totalCount = 12;
+        // Power不足量へ追従しつつ、1ゲージで供給し過ぎない決定的な配分にします。
+        float powerPerItem = powerItemPrefab != null
+            ? Mathf.Max(0.01f, powerItemPrefab.PowerValue)
+            : 0.1f;
+        int powerCount = currentPower < 5f
+            ? Mathf.Clamp(Mathf.CeilToInt((5f - currentPower) / powerPerItem), 0, 8)
+            : 0;
 
         for (int i = 0; i < totalCount; i++)
         {
@@ -1947,8 +2077,8 @@ public class GameManager : MonoBehaviour
                 continue;
             }
 
-            float angle = Random.Range(0f, Mathf.PI * 2f);
-            float radius = Random.Range(0.1f, 0.9f);
+            float angle = i / (float)totalCount * Mathf.PI * 2f;
+            float radius = 0.35f + 0.18f * (i % 3);
             Vector3 offset = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius;
             Instantiate(itemPrefab, centerPosition + offset, Quaternion.identity);
         }
@@ -2114,6 +2244,7 @@ public class GameManager : MonoBehaviour
         UpdatePowerText();
         UpdateBombText();
         UpdateGrazeText();
+        UpdateMotherArrivalGauge();
     }
 
     private void ApplyCompactHudLayout()
@@ -2274,17 +2405,17 @@ public class GameManager : MonoBehaviour
         badgeRect.sizeDelta = new Vector2(34f, 14f);
         badge.color = new Color(0.02f, 0.09f, 0.14f, 0.96f);
 
-        TextMeshProUGUI nextLabel = CreatePreviewText("NextLabel", badge.transform);
-        RectTransform nextRect = nextLabel.rectTransform;
+        motherPreviewStatusText = CreatePreviewText("NextLabel", badge.transform);
+        RectTransform nextRect = motherPreviewStatusText.rectTransform;
         nextRect.anchorMin = Vector2.zero;
         nextRect.anchorMax = Vector2.one;
         nextRect.offsetMin = Vector2.zero;
         nextRect.offsetMax = Vector2.zero;
-        nextLabel.text = "Next";
-        nextLabel.fontSize = 9f;
-        nextLabel.alignment = TextAlignmentOptions.Center;
-        nextLabel.color = new Color(0.73f, 0.96f, 1f);
-        ApplyDigitalTextStyle(nextLabel, 1.5f, true);
+        motherPreviewStatusText.text = "NEXT";
+        motherPreviewStatusText.fontSize = 9f;
+        motherPreviewStatusText.alignment = TextAlignmentOptions.Center;
+        motherPreviewStatusText.color = new Color(0.73f, 0.96f, 1f);
+        ApplyDigitalTextStyle(motherPreviewStatusText, 1.5f, true);
 
         motherPreviewQuestion = CreatePreviewText("UnknownMother", motherPreviewRoot);
         RectTransform questionRect = motherPreviewQuestion.rectTransform;
@@ -2298,6 +2429,19 @@ public class GameManager : MonoBehaviour
         motherPreviewQuestion.alignment = TextAlignmentOptions.Center;
         motherPreviewQuestion.color = new Color(0.73f, 0.96f, 1f, 0.7f);
         ApplyDigitalTextStyle(motherPreviewQuestion, 0f, true);
+
+        Image chargeTrack = CreateHudImage("MotherChargeTrack", motherPreviewRoot);
+        ConfigureCenteredPreviewImage(chargeTrack, new Vector2(58f, 5f), new Vector2(0f, -36f));
+        chargeTrack.color = new Color(0.015f, 0.035f, 0.055f, 0.96f);
+
+        motherChargeFill = CreateHudImage("MotherChargeFill", chargeTrack.transform);
+        RectTransform chargeFillRect = motherChargeFill.rectTransform;
+        chargeFillRect.anchorMin = Vector2.zero;
+        chargeFillRect.anchorMax = new Vector2(0f, 1f);
+        chargeFillRect.pivot = new Vector2(0f, 0.5f);
+        chargeFillRect.offsetMin = Vector2.zero;
+        chargeFillRect.offsetMax = Vector2.zero;
+        UpdateMotherArrivalGauge();
     }
 
     private static void ConfigureCenteredPreviewImage(Image image, Vector2 size, Vector2 position)
@@ -2341,6 +2485,40 @@ public class GameManager : MonoBehaviour
         motherPreviewPortrait.enabled = previewSprite != null;
         motherPreviewQuestion.gameObject.SetActive(previewSprite == null);
         motherPreviewFrame.color = GetMotherPreviewColor(nextMotherArrivalPrefab);
+        UpdateMotherArrivalGauge();
+    }
+
+    private void UpdateMotherArrivalGauge()
+    {
+        int chargeStep = Mathf.Max(1, motherArrivalGrazeStep);
+        float normalizedCharge = Mathf.Clamp01(motherArrivalCharge / (float)chargeStep);
+        if (motherChargeFill != null)
+        {
+            RectTransform fillRect = motherChargeFill.rectTransform;
+            fillRect.anchorMax = new Vector2(normalizedCharge, 1f);
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+
+            Color fillColor = GetMotherPreviewColor(nextMotherArrivalPrefab);
+            fillColor.a = activeMotherArrival != null || normalizedCharge >= 1f ? 1f : 0.82f;
+            motherChargeFill.color = fillColor;
+        }
+
+        if (motherPreviewStatusText != null)
+        {
+            if (activeMotherArrival != null)
+            {
+                motherPreviewStatusText.text = normalizedCharge >= 1f ? "READY" : "ACTIVE";
+            }
+            else
+            {
+                motherPreviewStatusText.text = normalizedCharge >= 1f ? "READY" : "NEXT";
+            }
+
+            motherPreviewStatusText.color = normalizedCharge >= 1f
+                ? new Color(1f, 0.86f, 0.35f)
+                : new Color(0.73f, 0.96f, 1f);
+        }
     }
 
     private static Color GetMotherPreviewColor(MotherArrival mother)
@@ -3167,6 +3345,12 @@ public class GameManager : MonoBehaviour
         }
 
         ushort currentStageNumber = GetConfiguredStageNumber();
+        if (practiceMode)
+        {
+            yield return ReturnPracticeToTitle(1.5f);
+            yield break;
+        }
+
         if (!debugPreviewMode
             && currentStageNumber == 3
             && !string.IsNullOrWhiteSpace(demoEndingSceneName)
@@ -3207,7 +3391,8 @@ public class GameManager : MonoBehaviour
                 currentBomb,
                 currentPower,
                 nextLifeUpScore,
-                nextLifeUpScoreStep);
+                nextLifeUpScoreStep,
+                motherArrivalCharge);
             SaveDebugStageSession();
 
             if (currentPlayer != null)
@@ -3246,6 +3431,31 @@ public class GameManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    private string GetTitleSceneName()
+    {
+        return string.IsNullOrWhiteSpace(titleSceneName) ? "Title" : titleSceneName;
+    }
+
+    private IEnumerator ReturnPracticeToTitle(float delaySeconds)
+    {
+        if (currentPlayer != null)
+        {
+            currentPlayer.SetControlsEnabled(false);
+        }
+
+        if (delaySeconds > 0f)
+        {
+            yield return new WaitForSecondsRealtime(delaySeconds);
+        }
+
+        PracticeRunState.Clear();
+        StageRunState.ResetForNewRun();
+        DebugStageSessionState.Reset();
+        StageSceneTransitionState.Reset();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(GetTitleSceneName());
     }
 
     private ushort GetConfiguredStageNumber()
@@ -3538,6 +3748,7 @@ internal readonly struct StageRunSnapshot
     public float Power { get; }
     public int NextLifeUpScore { get; }
     public int NextLifeUpScoreStep { get; }
+    public int MotherArrivalCharge { get; }
 
     public StageRunSnapshot(
         int score,
@@ -3546,7 +3757,8 @@ internal readonly struct StageRunSnapshot
         int bomb,
         float power,
         int nextLifeUpScore,
-        int nextLifeUpScoreStep)
+        int nextLifeUpScoreStep,
+        int motherArrivalCharge)
     {
         Score = Mathf.Max(0, score);
         Graze = Mathf.Max(0, graze);
@@ -3555,6 +3767,7 @@ internal readonly struct StageRunSnapshot
         Power = Mathf.Clamp(power, 0f, 5f);
         NextLifeUpScore = Mathf.Max(1, nextLifeUpScore);
         NextLifeUpScoreStep = Mathf.Max(1, nextLifeUpScoreStep);
+        MotherArrivalCharge = Mathf.Max(0, motherArrivalCharge);
     }
 }
 
@@ -3585,7 +3798,8 @@ internal static class StageRunState
         int bomb,
         float power,
         int nextLifeUpScore,
-        int nextLifeUpScoreStep)
+        int nextLifeUpScoreStep,
+        int motherArrivalCharge)
     {
         if (stageNumber == 0)
         {
@@ -3600,7 +3814,8 @@ internal static class StageRunState
             bomb,
             power,
             nextLifeUpScore,
-            nextLifeUpScoreStep);
+            nextLifeUpScoreStep,
+            motherArrivalCharge);
         hasCheckpoint = true;
     }
 
