@@ -169,11 +169,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8482f12de17464e8bdb301d7158c0a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  health: 10
+  health: 20
   scoreValue: 100
   enemyBulletPrefab: {fileID: 8162947305612384002, guid: 4222b6f613bd6425480503622d93900d, type: 3}
-  powerItemPrefab: {fileID: 9124672801820301001, guid: f038c921861eab7688420460a941a39b, type: 3}
+  defaultItemPrefab: {fileID: 9124672801820301001, guid: f038c921861eab7688420460a941a39b, type: 3}
   playerAreaCollider: {fileID: 0}
+  stageMoveSpeed: 1.4
+  middleDownMoveSpeedMultiplier: 0.72
+  middleDownExitHeightRate: 0.8
+  middleDownExitY: 3
   bulletFireInterval: 2
   bulletSpeed: 6
   bulletSpawnYOffset: -0.35

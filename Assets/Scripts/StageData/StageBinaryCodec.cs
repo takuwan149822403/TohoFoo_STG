@@ -10,6 +10,9 @@ public static class StageBinaryCodec
     private const float PositionScale = 10f;
     private const uint SpellExtensionMagic = 0x53504331;
     private const uint BossExtensionMagic = 0x424F5331;
+    private const uint PatternBehaviorExtensionMagic = 0x50424831;
+    private const uint DifficultyExtensionMagic = 0x44494631;
+    private const int DifficultyProfileCount = 4;
 
     public static StageDefinition Read(byte[] bytes)
     {
@@ -87,6 +90,8 @@ public static class StageBinaryCodec
 
         ReadSpellCardExtension(reader, stage.midBoss);
         ReadBossExtension(reader, stage);
+        ReadPatternBehaviorExtension(reader, stage);
+        ReadDifficultyExtension(reader, stage);
         return stage;
     }
 
@@ -152,6 +157,8 @@ public static class StageBinaryCodec
 
         WriteSpellCardExtension(writer, midBoss, patternCount);
         WriteBossExtension(writer, stage.boss);
+        WritePatternBehaviorExtension(writer, midBoss, stage.boss);
+        WriteDifficultyExtension(writer, stage.difficulties);
         writer.Flush();
         return stream.ToArray();
     }
@@ -294,6 +301,200 @@ public static class StageBinaryCodec
             WriteInt32(writer, pattern != null ? (int)Math.Round(Math.Max(0f, Math.Min(1f, pattern.spellCutInAlpha)) * 1000f) : 0);
             WriteInt32(writer, pattern != null ? pattern.spellCutInSortingOrder : 1700);
         }
+    }
+
+    // PBH1は既存のSPC1/BOS1を変更せず末尾へ追加するため、旧バイナリもそのまま読めます。
+    private static void ReadPatternBehaviorExtension(BinaryReader reader, StageDefinition stage)
+    {
+        long remainingBytes = reader.BaseStream.Length - reader.BaseStream.Position;
+        if (remainingBytes == 0)
+        {
+            return;
+        }
+
+        if (remainingBytes < sizeof(uint) + sizeof(ushort))
+        {
+            throw new EndOfStreamException("Stage binary ended inside the pattern behavior extension header.");
+        }
+
+        uint magic = ReadUInt32(reader);
+        if (magic != PatternBehaviorExtensionMagic)
+        {
+            return;
+        }
+
+        int midBossPatternCount = ReadUInt16(reader);
+        if (midBossPatternCount > MaxMidBossPatterns)
+        {
+            throw new InvalidDataException($"Pattern behavior mid-boss count exceeds {MaxMidBossPatterns}.");
+        }
+
+        for (int i = 0; i < midBossPatternCount; i++)
+        {
+            bool overrideLifetime = reader.ReadByte() != 0;
+            float lifetimeSeconds = ReadInt32(reader) / 1000f;
+            if (stage.midBoss != null && stage.midBoss.bulletPatterns != null && i < stage.midBoss.bulletPatterns.Count)
+            {
+                MidBossBulletPatternDefinition pattern = stage.midBoss.bulletPatterns[i];
+                pattern.overrideBulletLifetime = overrideLifetime;
+                pattern.bulletLifetimeSeconds = Math.Max(0.1f, lifetimeSeconds);
+            }
+        }
+
+        int bossPatternCount = ReadUInt16(reader);
+        if (bossPatternCount > MaxBossPatterns)
+        {
+            throw new InvalidDataException($"Pattern behavior boss count exceeds {MaxBossPatterns}.");
+        }
+
+        for (int i = 0; i < bossPatternCount; i++)
+        {
+            bool overrideLifetime = reader.ReadByte() != 0;
+            float lifetimeSeconds = ReadInt32(reader) / 1000f;
+            if (stage.boss != null && stage.boss.bulletPatterns != null && i < stage.boss.bulletPatterns.Count)
+            {
+                MidBossBulletPatternDefinition pattern = stage.boss.bulletPatterns[i];
+                pattern.overrideBulletLifetime = overrideLifetime;
+                pattern.bulletLifetimeSeconds = Math.Max(0.1f, lifetimeSeconds);
+            }
+        }
+    }
+
+    private static void WritePatternBehaviorExtension(
+        BinaryWriter writer,
+        MidBossDefinition midBoss,
+        BossDefinition boss)
+    {
+        WriteUInt32(writer, PatternBehaviorExtensionMagic);
+
+        int midBossPatternCount = midBoss != null && midBoss.enabled && midBoss.bulletPatterns != null
+            ? Math.Min(midBoss.bulletPatterns.Count, MaxMidBossPatterns)
+            : 0;
+        WriteUInt16(writer, (ushort)midBossPatternCount);
+        for (int i = 0; i < midBossPatternCount; i++)
+        {
+            WritePatternBehavior(writer, midBoss.bulletPatterns[i]);
+        }
+
+        int bossPatternCount = boss != null && boss.enabled && boss.bulletPatterns != null
+            ? Math.Min(boss.bulletPatterns.Count, MaxBossPatterns)
+            : 0;
+        WriteUInt16(writer, (ushort)bossPatternCount);
+        for (int i = 0; i < bossPatternCount; i++)
+        {
+            WritePatternBehavior(writer, boss.bulletPatterns[i]);
+        }
+    }
+
+    private static void WritePatternBehavior(BinaryWriter writer, MidBossBulletPatternDefinition pattern)
+    {
+        writer.Write(pattern != null && pattern.overrideBulletLifetime ? (byte)1 : (byte)0);
+        float lifetimeSeconds = pattern != null ? Math.Max(0.1f, pattern.bulletLifetimeSeconds) : 8f;
+        WriteInt32(writer, (int)Math.Round(lifetimeSeconds * 1000f));
+    }
+
+    // DIF1は末尾追加のため、難易度情報を持たない旧StageバイナリもNomal既定値のまま読み込めます。
+    private static void ReadDifficultyExtension(BinaryReader reader, StageDefinition stage)
+    {
+        long remainingBytes = reader.BaseStream.Length - reader.BaseStream.Position;
+        if (remainingBytes == 0)
+        {
+            return;
+        }
+
+        if (remainingBytes < sizeof(uint) + sizeof(byte))
+        {
+            throw new EndOfStreamException("Stage binary ended inside the difficulty extension header.");
+        }
+
+        uint magic = ReadUInt32(reader);
+        if (magic != DifficultyExtensionMagic)
+        {
+            return;
+        }
+
+        int profileCount = reader.ReadByte();
+        if (profileCount > DifficultyProfileCount)
+        {
+            throw new InvalidDataException($"Difficulty profile count exceeds {DifficultyProfileCount}.");
+        }
+
+        List<StageDifficultyDefinition> profiles = StageDifficultyDefinition.CreateDefaultProfiles();
+        for (int i = 0; i < profileCount; i++)
+        {
+            int difficultyValue = reader.ReadByte();
+            if (difficultyValue < (int)GameDifficultyLevel.Easy
+                || difficultyValue > (int)GameDifficultyLevel.Lunatic)
+            {
+                throw new InvalidDataException($"Unknown difficulty value: {difficultyValue}.");
+            }
+
+            StageDifficultyDefinition profile = new StageDifficultyDefinition
+            {
+                difficulty = (GameDifficultyLevel)difficultyValue,
+                bulletSpeedMultiplier = Math.Max(0.1f, ReadInt32(reader) / 1000f),
+                enemyCountMultiplier = Math.Max(0.1f, ReadInt32(reader) / 1000f),
+                enemySpawnIntervalMultiplier = Math.Max(0.1f, ReadInt32(reader) / 1000f),
+                enemyFireIntervalMultiplier = Math.Max(0.1f, ReadInt32(reader) / 1000f),
+                enemyWayCountBonus = ReadInt32(reader),
+                bossFireIntervalMultiplier = Math.Max(0.1f, ReadInt32(reader) / 1000f),
+                bossWayCountBonus = ReadInt32(reader),
+                bossAdditionalBulletCount = Math.Max(0, ReadInt32(reader))
+            };
+            profiles[difficultyValue] = profile;
+        }
+
+        stage.difficulties = profiles;
+    }
+
+    private static void WriteDifficultyExtension(
+        BinaryWriter writer,
+        List<StageDifficultyDefinition> profiles)
+    {
+        WriteUInt32(writer, DifficultyExtensionMagic);
+        writer.Write((byte)DifficultyProfileCount);
+
+        for (int difficultyValue = 0; difficultyValue < DifficultyProfileCount; difficultyValue++)
+        {
+            GameDifficultyLevel difficulty = (GameDifficultyLevel)difficultyValue;
+            StageDifficultyDefinition profile = FindDifficultyProfile(profiles, difficulty)
+                ?? StageDifficultyDefinition.CreateDefault(difficulty);
+            writer.Write((byte)difficulty);
+            WriteMultiplier(writer, profile.bulletSpeedMultiplier);
+            WriteMultiplier(writer, profile.enemyCountMultiplier);
+            WriteMultiplier(writer, profile.enemySpawnIntervalMultiplier);
+            WriteMultiplier(writer, profile.enemyFireIntervalMultiplier);
+            WriteInt32(writer, profile.enemyWayCountBonus);
+            WriteMultiplier(writer, profile.bossFireIntervalMultiplier);
+            WriteInt32(writer, profile.bossWayCountBonus);
+            WriteInt32(writer, Math.Max(0, profile.bossAdditionalBulletCount));
+        }
+    }
+
+    private static StageDifficultyDefinition FindDifficultyProfile(
+        List<StageDifficultyDefinition> profiles,
+        GameDifficultyLevel difficulty)
+    {
+        if (profiles == null)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < profiles.Count; i++)
+        {
+            StageDifficultyDefinition profile = profiles[i];
+            if (profile != null && profile.difficulty == difficulty)
+            {
+                return profile;
+            }
+        }
+
+        return null;
+    }
+
+    private static void WriteMultiplier(BinaryWriter writer, float value)
+    {
+        WriteInt32(writer, (int)Math.Round(Math.Max(0.1f, value) * 1000f));
     }
 
     private static string ReadString(BinaryReader reader)

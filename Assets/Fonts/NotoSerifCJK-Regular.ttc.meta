@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: 4e82f0c6f8644b52b2a38987147cd20a
+TrueTypeFontImporter:
+  serializedVersion: 2
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 1
+  characterPadding: 0
+  includeFontData: 1
+  use2xBehaviour: 0
+  fontNames:
+  - Noto Serif CJK JP
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: f244831268e5448b867ee6c4d9d7a40c, type: 3}
+  customCharacters:
+  fontRenderingMode: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

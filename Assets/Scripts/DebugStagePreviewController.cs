@@ -8,10 +8,11 @@ public class DebugStagePreviewController : MonoBehaviour
 
     [SerializeField] private GameManager gameManager;
     [SerializeField] private StageDefinitionAsset stageDefinition;
-    [SerializeField] private string exportFileName = "Stage01.bytes";
     [SerializeField] private bool showOverlay = true;
 
     private Rect windowRect = new Rect(12f, 12f, 320f, 280f);
+    private bool isMinimized;
+    private bool toggleWindowSizeRequested;
 
     private void Awake()
     {
@@ -24,6 +25,18 @@ public class DebugStagePreviewController : MonoBehaviour
         {
             stageDefinition = gameManager.DebugStageDefinition;
         }
+
+        if (DebugStageSessionState.TryGetWindowState(out DebugStageWindowState windowState))
+        {
+            showOverlay = windowState.ShowOverlay;
+            isMinimized = windowState.IsMinimized;
+            windowRect = windowState.WindowRect;
+        }
+    }
+
+    private void OnDisable()
+    {
+        SaveWindowState();
     }
 
     private void Update()
@@ -37,6 +50,7 @@ public class DebugStagePreviewController : MonoBehaviour
         if (keyboard.f1Key.wasPressedThisFrame)
         {
             showOverlay = !showOverlay;
+            SaveWindowState();
         }
 
         if (keyboard.f5Key.wasPressedThisFrame)
@@ -52,11 +66,36 @@ public class DebugStagePreviewController : MonoBehaviour
             return;
         }
 
-        windowRect = GUILayout.Window(WindowId, windowRect, DrawWindow, "Stage Debug Preview");
+        string windowTitle = isMinimized ? string.Empty : "Stage Debug Preview";
+        windowRect = GUILayout.Window(WindowId, windowRect, DrawWindow, windowTitle);
+
+        if (toggleWindowSizeRequested)
+        {
+            isMinimized = !isMinimized;
+            windowRect.size = isMinimized ? new Vector2(48f, 42f) : new Vector2(320f, 280f);
+            toggleWindowSizeRequested = false;
+        }
+
+        SaveWindowState();
     }
 
     private void DrawWindow(int windowId)
     {
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button(isMinimized ? "+" : "-", GUILayout.Width(28f), GUILayout.Height(20f)))
+        {
+            toggleWindowSizeRequested = true;
+        }
+
+        GUILayout.EndHorizontal();
+
+        if (isMinimized)
+        {
+            GUI.DragWindow();
+            return;
+        }
+
         if (gameManager == null)
         {
             GUILayout.Label("GameManager is missing.");
@@ -76,6 +115,13 @@ public class DebugStagePreviewController : MonoBehaviour
         if (nextCollisionEnabled != collisionEnabled)
         {
             gameManager.SetDebugPlayerEnemyBulletCollision(nextCollisionEnabled);
+        }
+
+        bool dialogueEnabled = gameManager.DebugPlayBossDialogue;
+        bool nextDialogueEnabled = GUILayout.Toggle(dialogueEnabled, "Play boss dialogue");
+        if (nextDialogueEnabled != dialogueEnabled)
+        {
+            gameManager.SetDebugPlayBossDialogue(nextDialogueEnabled);
         }
 
         GUILayout.BeginHorizontal();
@@ -129,17 +175,17 @@ public class DebugStagePreviewController : MonoBehaviour
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("x0.5"))
         {
-            Time.timeScale = 0.5f;
+            gameManager.SetDebugTimeScale(0.5f);
         }
 
         if (GUILayout.Button("x1"))
         {
-            Time.timeScale = 1f;
+            gameManager.SetDebugTimeScale(1f);
         }
 
         if (GUILayout.Button("x2"))
         {
-            Time.timeScale = 2f;
+            gameManager.SetDebugTimeScale(2f);
         }
 
         GUILayout.EndHorizontal();
@@ -170,6 +216,14 @@ public class DebugStagePreviewController : MonoBehaviour
         {
             gameManager.RestartDebugPreview();
         }
+    }
+
+    private void SaveWindowState()
+    {
+        DebugStageSessionState.SaveWindowState(new DebugStageWindowState(
+            showOverlay,
+            isMinimized,
+            windowRect));
     }
 
     private void SaveAcceptedSettings()

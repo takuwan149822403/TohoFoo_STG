@@ -145,7 +145,7 @@ Transform:
   m_GameObject: {fileID: 7650343}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.81, y: 0, z: 0}
+  m_LocalPosition: {x: -3.25, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -195,7 +195,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 14.226021, y: 10}
+  m_Size: {x: 14.5, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &75512073
 GameObject:
@@ -275,7 +275,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   targetCamera: {fileID: 519420031}
   playerAreaCollider: {fileID: 7650345}
-  fillColor: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+  coverTexture: {fileID: 2800000, guid: 4d666e88047f7264f84ad540299d26ce, type: 3}
   sortingOrder: 1000
   zPosition: 1
 --- !u!1 &188880011
@@ -323,19 +323,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   playerAreaCollider: {fileID: 7650345}
-  size: {x: 2.25, y: 0.08}
+  size: {x: 4.6, y: 0.055}
   anchorPosition: 1
-  rightOffset: 0.24
-  bottomOffset: 0.62
+  rightOffset: 0.22
+  rightSideYOffset: -0.72
   topOffset: 0.24
   sortingOrder: 1200
-  backgroundColor: {r: 0.12, g: 0.12, b: 0.16, a: 1}
-  fillColor: {r: 0.9, g: 0.15, b: 0.25, a: 1}
-  spellFillColor: {r: 0.3, g: 0.72, b: 1, a: 1}
-  extraGaugeStarColor: {r: 1, g: 0.9, b: 0.25, a: 1}
-  extraGaugeStarSize: 0.195
-  extraGaugeStarSpacing: 0.17
-  extraGaugeStarYOffset: -0.18
+  backgroundColor: {r: 0.035, g: 0.045, b: 0.06, a: 0.62}
+  fillColor: {r: 0.72, g: 0.28, b: 0.4, a: 0.92}
+  spellFillColor: {r: 0.38, g: 0.58, b: 0.72, a: 0.86}
+  extraGaugeStarColor: {r: 0.86, g: 0.79, b: 0.6, a: 0.86}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.24}
+  highlightColor: {r: 1, g: 1, b: 1, a: 0.18}
+  extraGaugeStarSize: 0.22
+  extraGaugeStarSpacing: 0.25
+  extraGaugeStarYOffset: -0.19
+  defeatedGaugeStarAlpha: 0.07
+  defeatedGaugeStarScale: 0.78
+  bossNameColor: {r: 0.86, g: 0.86, b: 0.84, a: 0.86}
+  bossNameCharacterSize: 0.045
+  bossNameYOffset: -0.48
 --- !u!1 &188880021
 GameObject:
   m_ObjectHideFlags: 0
@@ -380,11 +387,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c40ffb5573cf4a0796aeeec0d7fc2941, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  stageBgm: {fileID: 8300000, guid: ebafd07b3ae1bb7b5a8762bd8ca1fdf3, type: 3}
-  bossBgm: {fileID: 8300000, guid: a5556f902fea6c0eabbbbba0a1b9afb1, type: 3}
+  stageBgm: {fileID: 8300000, guid: 0968b8bccafcd6120a3cdd6821d2885f, type: 3}
+  bossBgm: {fileID: 8300000, guid: 53a80a262693ffd2eb931554b7c6501f, type: 3}
   bgmVolume: 0.6
-  playBgmOnStart: 1
   playerBulletSe: {fileID: 8300000, guid: 13c256e4e479ba45892c46e3e6aa68c9, type: 3}
+  playerBulletSeVolumeMultiplier: 0.5
   enemyBulletSe: {fileID: 8300000, guid: 3d8f4ba5c980e1fc49c073f73a1784ec, type: 3}
   enemyLaserSe: {fileID: 8300000, guid: 9da77c335dec2ac09b2343bc5978c764, type: 3}
   lifeUpSe: {fileID: 8300000, guid: 466b1d1a661983095a513cdd741eb3fa, type: 3}
@@ -392,7 +399,34 @@ MonoBehaviour:
   bulletDisappearSe: {fileID: 8300000, guid: 30119eeffcb7ddb998acd8e39f810cfa, type: 3}
   enemyDefeatSe: {fileID: 8300000, guid: 1dca13d79b293a566b3f053ea440a793, type: 3}
   powerLevelUpSe: {fileID: 8300000, guid: 6932eb181e227bcea83d5aaa6562d521, type: 3}
+  playerHitSe: {fileID: 8300000, guid: 9c655757de9d4dcf802004cea79b6da8, type: 3}
+  playerRespawnSe: {fileID: 8300000, guid: 734f5f20f22a5a30d4d134ac582c07a7, type: 3}
+  invincibilityEndSe: {fileID: 8300000, guid: 627852cf6a38e78f3fc46200a3191424, type: 3}
+  playerBulletHitSe: {fileID: 8300000, guid: 345d65d0f399f0b021d519afa36ecc43, type: 3}
+  powerItemSe: {fileID: 8300000, guid: 265d7f7435adbfde74eedfe782b2c213, type: 3}
+  scoreItemSe: {fileID: 8300000, guid: 0e9141f2ea563f48d957e3b6bf6c102c, type: 3}
+  bombItemSe: {fileID: 8300000, guid: 082a6077c3ee180b81a4ebf91a5c6279, type: 3}
+  grazeSe: {fileID: 8300000, guid: 2e39928a5bb321cebb7dae011263d930, type: 3}
+  midBossDefeatSe: {fileID: 8300000, guid: b888d865210ad5a3f851ccd579ea8326, type: 3}
+  bossAppearSe: {fileID: 8300000, guid: 47d438eeb5029c740b7c769dde673acd, type: 3}
+  bossPhaseSe: {fileID: 8300000, guid: 0fdc67b1f714b0fb1b73a09246e4412e, type: 3}
+  spellStartSe: {fileID: 8300000, guid: 318c01e77092c6f6072ec86fb9424fdb, type: 3}
+  spellTimerWarningSe: {fileID: 8300000, guid: 92ca44e7c95906abbae1a72ec2b5dde7, type: 3}
+  spellCaptureSe: {fileID: 8300000, guid: b11816d826057e69795af03190436e9c, type: 3}
+  spellFailSe: {fileID: 8300000, guid: 46432467019aa0b389b0f1e2d625426d, type: 3}
+  stageStartSe: {fileID: 8300000, guid: 72b8fbf6696461ebfff97dfa71402b14, type: 3}
+  stageClearSe: {fileID: 8300000, guid: 029ed15b32f580131fa202671dd58c88, type: 3}
+  gameOverSe: {fileID: 8300000, guid: c62cae930aa1a782ec60abf8c35c988c, type: 3}
+  pauseOpenSe: {fileID: 8300000, guid: 9a7be2d74636cd5e8adb9bab7382ad31, type: 3}
+  pauseCloseSe: {fileID: 8300000, guid: 9c2a7e1f4c94b4bcfcb18d3a8064fd0d, type: 3}
+  menuSelectSe: {fileID: 8300000, guid: 21c1d70381964362acf007510c36b750, type: 3}
+  menuConfirmSe: {fileID: 8300000, guid: bf1e9afbc14745ce9b4b2964b5323657, type: 3}
+  dialogueAdvanceSe: {fileID: 8300000, guid: bd94e374966c1215d86d86bb33b5fcb8, type: 3}
+  motherArrivalSe: {fileID: 8300000, guid: bcd5b25bcab49ad9e0b7771c664ffe51, type: 3}
+  motherDepartSe: {fileID: 8300000, guid: 05fdca851d39cd799562ebfc3adec68c, type: 3}
+  motherRewardSe: {fileID: 8300000, guid: 85cb17e44b9f12e5ee8ee969ab966d71, type: 3}
   seVolume: 0.75
+  motherArrivalBgmVolumeMultiplier: 0.6
 --- !u!1 &193530016
 GameObject:
   m_ObjectHideFlags: 0
@@ -669,13 +703,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   backgroundTexture: {fileID: 2800000, guid: e9e6a27a964cf053792f145661fe81af, type: 3}
   playerAreaCollider: {fileID: 7650345}
-  widthScale: 1.3
-  heightScale: 1.3
-  topWidthRate: 1
-  scrollSpeed: 0.5
-  verticalTiling: 1.3
-  backgroundBrightness: 0.6
+  backgroundBrightness: 1
+  roadBrightnessMultiplier: 1
+  bossBrightnessMultiplier: 1
+  spellCardBrightnessMultiplier: 1
   sortingOrder: -100
+  fullCameraBackgroundTexture: {fileID: 2800000, guid: 4d666e88047f7264f84ad540299d26ce, type: 3}
+  targetCamera: {fileID: 519420031}
+  fullCameraBackgroundSortingOrder: -32768
 --- !u!1 &475513941
 GameObject:
   m_ObjectHideFlags: 0
@@ -1497,9 +1532,12 @@ MonoBehaviour:
   playerPrefab: {fileID: 3032498285353749447, guid: edc2ca86aedae197b8cbbd63753162da, type: 3}
   playerStartY: -2.5
   playerAreaCollider: {fileID: 7650345}
-  initialLife: 5
-  initialBomb: 1
-  firstLifeUpScore: 15000
+  fitPlayAreaToVisibleCamera: 1
+  playAreaViewportWidth: 0.7
+  gameplayTargetFrameRate: 60
+  initialLife: 3
+  initialBomb: 2
+  firstLifeUpScore: 50000
   lifeUpScoreStepMultiplier: 1.5
   lifeText: {fileID: 1581298884}
   scoreText: {fileID: 193530018}
@@ -1509,16 +1547,23 @@ MonoBehaviour:
   playerRespawnInvincibleDuration: 2.5
   useCompactHudLayout: 1
   compactHudFontSize: 20
+  lifeIconPrefab: {fileID: 8681567116222086644, guid: 40f92ec34f744fe1ab5caec8c0e51edd, type: 3}
+  bombIconPrefab: {fileID: 6686427576465630075, guid: 91710b74eb84d71ce9123e8febc94788, type: 3}
+  maxHudIconsBeforeMultiplier: 5
   enemyAPrefab: {fileID: 7351482096172043001, guid: 02d284970e58193c2a4ccdb2b25d27bd, type: 3}
   enemyBPrefab: {fileID: 2803453549895082929, guid: 8765b6b222fa767f1a834c659ddccb2e, type: 3}
   enemyCPrefab: {fileID: 2803453549895082929, guid: 47932d947e944e1369d9fcbc025efc48, type: 3}
+  midClassEnemyPrefab: {fileID: 7351482096172043001, guid: ab2d15f6e7d889012f304cbd6574839c, type: 3}
   bossAPrefab: {fileID: 8068394425480090011, guid: ce8a9428273c9c2a280c363c9b3ecc56, type: 3}
   bossBPrefab: {fileID: 8068394425480090011, guid: a2500000000000000000000000000001, type: 3}
+  bossCPrefab: {fileID: 0}
+  bossEPrefab: {fileID: 0}
   bossHealthBar: {fileID: 188880013}
   dialogueController: {fileID: 0}
   playerDialoguePortrait: {fileID: 21300000, guid: 9e4c1cca43da4435b9d39bca363645e7, type: 3}
   player2DialoguePortrait: {fileID: 21300000, guid: 88a354fa08054221acc3e14229b5b996, type: 3}
   bossADialoguePortrait: {fileID: 21300000, guid: 41bf348272784792ac5905549f7e6101, type: 3}
+  finalBossDialoguePortrait: {fileID: 0}
   bossAIntroDialogueAsset: {fileID: 11400000, guid: 6cb4248683904791b8fa176d4330f101, type: 2}
   bossAIntroDialogueLines:
   - speakerSide: 0
@@ -1577,6 +1622,14 @@ MonoBehaviour:
   powerItemPrefab: {fileID: 9124672801820301001, guid: f038c921861eab7688420460a941a39b, type: 3}
   scoreItemPrefab: {fileID: 3577339616332586124, guid: d6f51f8082db43447a3421b9d5f5cf1b, type: 3}
   bombItemPrefab: {fileID: 2468442224519147501, guid: d8761b02ee20b1490b431160c26c7ab0, type: 3}
+  motherBluePrefab: {fileID: 5522678388172343101, guid: cf2a9960edad09f3ab036c0b14c550e1, type: 3}
+  motherOrangePrefab: {fileID: 5522678388172343102, guid: 951be8a30aa7d031cadb81302c3416cb, type: 3}
+  motherGreenPrefab: {fileID: 5522678388172343103, guid: 53e44a80fb623ab9c9c348c8f9cfca23, type: 3}
+  motherRainbowPrefab: {fileID: 5522678388172343104, guid: ad57e04eb3f2cf247af1b740b937d0df, type: 3}
+  motherArrivalGrazeStep: 30
+  motherArrivalGrazeMultiplier: 1.5
+  motherSpawnEdgeInset: 0.35
+  motherSpawnYOffset: 0.75
   enemySpawnInterval: 3
   firstEnemySpawnDelay: 2.5
   useExternalStageFile: 1
@@ -1585,20 +1638,25 @@ MonoBehaviour:
   stageDefinitionFramesPerSecond: 60
   stage01BackgroundTexture: {fileID: 2800000, guid: e9e6a27a964cf053792f145661fe81af, type: 3}
   stage02BackgroundTexture: {fileID: 2800000, guid: a2600000000000000000000000000001, type: 3}
-  stage01NormalBgm: {fileID: 8300000, guid: ebafd07b3ae1bb7b5a8762bd8ca1fdf3, type: 3}
-  stage01BossBgm: {fileID: 8300000, guid: a5556f902fea6c0eabbbbba0a1b9afb1, type: 3}
-  stage02NormalBgm: {fileID: 8300000, guid: a2610000000000000000000000000001, type: 3}
-  stage02BossBgm: {fileID: 8300000, guid: a2620000000000000000000000000001, type: 3}
+  stage03BackgroundTexture: {fileID: 0}
+  stage01NormalBgm: {fileID: 8300000, guid: 0968b8bccafcd6120a3cdd6821d2885f, type: 3}
+  stage01BossBgm: {fileID: 8300000, guid: 53a80a262693ffd2eb931554b7c6501f, type: 3}
+  stage02NormalBgm: {fileID: 8300000, guid: 4d35430695b1aeb338b6453111ba1a4a, type: 3}
+  stage02BossBgm: {fileID: 8300000, guid: 8fc7d562a419f072681de1ed830434da, type: 3}
+  stage03NormalBgm: {fileID: 8300000, guid: 8ff738962ebc7c4b89166fe6b91bcc95, type: 3}
+  stage03BossBgm: {fileID: 8300000, guid: 5e972cb24af30d1a7a473fc7b425f804, type: 3}
   nextStageSceneName: Stage02
   nextStageLoadDelayFrames: 240
+  stageTransitionFrames: 120
   debugPreviewMode: 0
   debugStageDefinition: {fileID: 0}
   debugRunTarget: 0
   debugWaveNumber: 1
-  debugSkipBossDialogue: 1
+  debugPlayBossDialogue: 1
   debugLoopPreview: 0
   debugTimeScale: 1
   debugPlayerEnemyBulletCollision: 0
+  currentGraze: 0
 --- !u!1 &1879352065
 GameObject:
   m_ObjectHideFlags: 0

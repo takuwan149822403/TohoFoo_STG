@@ -10,6 +10,7 @@ public class TransformingEnemyBullet : MonoBehaviour
     private Vector2 evolvedDirection;
     private float evolvedSpeed;
     private float evolvedLifeTime;
+    private Sprite evolvedVisualSprite;
     private EnemyBullet radialBurstPrefab;
     private int radialBurstWayCount;
     private float radialBurstSpeed;
@@ -22,7 +23,8 @@ public class TransformingEnemyBullet : MonoBehaviour
         float pauseDuration,
         Vector2 largeDirection,
         float largeSpeed,
-        float largeLifeTime)
+        float largeLifeTime,
+        Sprite largeVisualSprite = null)
     {
         sourceBullet = source;
         evolvedPrefab = largePrefab;
@@ -31,6 +33,7 @@ public class TransformingEnemyBullet : MonoBehaviour
         evolvedDirection = largeDirection.sqrMagnitude > 0.0001f ? largeDirection.normalized : Vector2.down;
         evolvedSpeed = Mathf.Max(0f, largeSpeed);
         evolvedLifeTime = Mathf.Max(0.1f, largeLifeTime);
+        evolvedVisualSprite = largeVisualSprite;
         StartCoroutine(TransformRoutine());
     }
 
@@ -69,6 +72,16 @@ public class TransformingEnemyBullet : MonoBehaviour
         if (evolvedPrefab != null)
         {
             EnemyBullet evolvedBullet = Instantiate(evolvedPrefab, transform.position, Quaternion.identity);
+            if (evolvedVisualSprite != null)
+            {
+                SpriteRenderer evolvedRenderer = evolvedBullet.GetComponentInChildren<SpriteRenderer>();
+                if (evolvedRenderer != null)
+                {
+                    // 大弾PrefabのTransform、DrawMode、表示寸法、Colliderはそのまま維持し、画像だけ替えます。
+                    evolvedRenderer.sprite = evolvedVisualSprite;
+                }
+            }
+
             evolvedBullet.Initialize(evolvedDirection, evolvedSpeed, evolvedLifeTime);
         }
 

@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class EnemyLaserBullet : MonoBehaviour
 {
+    // Grazeエリアへ一度でも触れたレーザーかどうかです。
+    [HideInInspector] public bool isGraze;
+
     // レーザーの見た目の太さです。
     [SerializeField] private float laserWidth = 0.12f;
 
@@ -17,7 +20,7 @@ public class EnemyLaserBullet : MonoBehaviour
     {
         // Enemy側で決めた方向と速度で直進するレーザーとして初期化します。
         moveDirection = direction.normalized;
-        moveSpeed = speed;
+        moveSpeed = GameDifficultyRuntime.ScaleBulletSpeed(speed);
 
         if (moveDirection == Vector2.zero)
         {

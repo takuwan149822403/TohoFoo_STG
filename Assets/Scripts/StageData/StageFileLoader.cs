@@ -14,9 +14,31 @@ public static class StageFileLoader
             yield break;
         }
 
-        string path = Path.IsPathRooted(fileNameOrPath)
-            ? fileNameOrPath
-            : Path.Combine(Application.streamingAssetsPath, fileNameOrPath);
+#if !UNITY_EDITOR
+        // WebGL、とくにMobile SafariではStreamingAssetsへの個別リクエストが開始されない場合があるため、
+        // PlayerビルドではResourcesから同じバイナリを直接取得します。
+        if (StageBinaryCatalog.TryGetBytes(fileNameOrPath, out byte[] embeddedBytes))
+        {
+            try
+            {
+                onLoaded?.Invoke(StageBinaryCodec.Read(embeddedBytes));
+            }
+            catch (Exception exception)
+            {
+                onError?.Invoke(
+                    $"Embedded stage file parse failed: {fileNameOrPath} ({exception.Message})");
+            }
+
+            yield break;
+        }
+
+        // Playerビルドでは通信待ちへ戻さず、呼び出し側のStageDefinitionAssetへ即座に
+        // フォールバックさせます。これで埋め込み設定に不備があっても敵生成が停止しません。
+        onError?.Invoke($"Embedded stage file was not found: {fileNameOrPath}");
+        yield break;
+#endif
+
+        string path = ResolvePath(fileNameOrPath);
 
         byte[] bytes = null;
         string error = null;
@@ -35,7 +57,7 @@ public static class StageFileLoader
 
         if (bytes == null)
         {
-            string uri = path.Contains("://") ? path : "file://" + path;
+            string uri = ResolveRequestUri(path);
             using (UnityWebRequest request = UnityWebRequest.Get(uri))
             {
                 yield return request.SendWebRequest();
@@ -69,11 +91,48 @@ public static class StageFileLoader
 
     private static bool CanUseDirectFileRead(string path)
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return false;
+#else
         if (path.Contains("://"))
         {
             return false;
         }
 
         return File.Exists(path);
+#endif
+    }
+
+    private static string ResolvePath(string fileNameOrPath)
+    {
+        if (Path.IsPathRooted(fileNameOrPath)
+            || Uri.TryCreate(fileNameOrPath, UriKind.Absolute, out _))
+        {
+            return fileNameOrPath.Replace('\\', '/');
+        }
+
+        string streamingAssetsPath =
+            Application.streamingAssetsPath.Replace('\\', '/').TrimEnd('/');
+        return streamingAssetsPath + "/" + fileNameOrPath.TrimStart('/', '\\');
+    }
+
+    private static string ResolveRequestUri(string path)
+    {
+        if (Uri.TryCreate(path, UriKind.Absolute, out Uri absoluteUri)
+            && (absoluteUri.Scheme == Uri.UriSchemeHttp
+                || absoluteUri.Scheme == Uri.UriSchemeHttps
+                || absoluteUri.Scheme == Uri.UriSchemeFile))
+        {
+            return absoluteUri.AbsoluteUri;
+        }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out Uri pageUri))
+        {
+            return new Uri(pageUri, path).AbsoluteUri;
+        }
+#endif
+
+        return "file://" + path;
     }
 }

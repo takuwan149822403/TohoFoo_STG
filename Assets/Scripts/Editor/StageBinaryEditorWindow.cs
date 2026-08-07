@@ -20,6 +20,47 @@ public class StageBinaryEditorWindow : EditorWindow
         GetWindow<StageBinaryEditorWindow>("Stage Binary");
     }
 
+    [MenuItem("Tools/Stage Binary Editor/Export All Stage Assets")]
+    public static void ExportAllStageBinaries()
+    {
+        if (!Directory.Exists(Application.streamingAssetsPath))
+        {
+            Directory.CreateDirectory(Application.streamingAssetsPath);
+        }
+
+        string[] stageAssetGuids = AssetDatabase.FindAssets(
+            "t:StageDefinitionAsset",
+            new[] { DefaultStageDefinitionDirectory });
+        int exportCount = 0;
+
+        foreach (string guid in stageAssetGuids)
+        {
+            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (string.Equals(
+                assetPath,
+                DefaultStageDefinitionDirectory + "/StageDefinition.asset",
+                StringComparison.Ordinal))
+            {
+                // 旧テンプレートがStage01の正式データを上書きしないよう、番号なしAssetは一括出力から除外します。
+                continue;
+            }
+
+            StageDefinitionAsset asset = AssetDatabase.LoadAssetAtPath<StageDefinitionAsset>(assetPath);
+            if (asset == null || asset.Data == null)
+            {
+                continue;
+            }
+
+            string fileName = $"Stage{Mathf.Max(1, asset.Data.stageNumber):00}.bytes";
+            string outputPath = Path.Combine(Application.streamingAssetsPath, fileName);
+            File.WriteAllBytes(outputPath, StageBinaryCodec.Write(asset.Data));
+            exportCount++;
+        }
+
+        AssetDatabase.Refresh();
+        Debug.Log($"Stage binary export completed: {exportCount} file(s).");
+    }
+
     private void OnGUI()
     {
         EditorGUILayout.Space();

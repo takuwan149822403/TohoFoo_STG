@@ -22,7 +22,9 @@ public class PlayerHitBox : MonoBehaviour
         if (ownerPlayer != null && ownerPlayer.CanBeHit)
         {
             // レーザーは被弾後も残し、通常弾だけ接触した瞬間に削除します。
-            if (other.GetComponent<EnemyLaserBullet>() == null)
+            if (other.GetComponent<EnemyLaserBullet>() == null
+                && other.GetComponentInParent<CurvedEnemyLaser>() == null
+                && other.GetComponentInParent<Stage3LaserHazard>() == null)
             {
                 Destroy(other.gameObject);
             }

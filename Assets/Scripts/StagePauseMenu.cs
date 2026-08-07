@@ -20,6 +20,7 @@ public class StagePauseMenu : MonoBehaviour
     private Button retryButton;
     private bool isOpen;
     private bool isGameOver;
+    private bool suppressNextSelectionSe;
 
     private void Update()
     {
@@ -71,14 +72,25 @@ public class StagePauseMenu : MonoBehaviour
         menuRoot.SetActive(true);
         Time.timeScale = 0f;
 
+        if (!gameOver && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayPauseOpenSe();
+        }
+
         if (EventSystem.current != null)
         {
+            suppressNextSelectionSe = true;
             EventSystem.current.SetSelectedGameObject(gameOver ? retryButton.gameObject : resumeButton.gameObject);
         }
     }
 
     private void CloseMenu()
     {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayPauseCloseSe();
+        }
+
         isOpen = false;
         menuRoot.SetActive(false);
         Time.timeScale = 1f;
@@ -87,12 +99,16 @@ public class StagePauseMenu : MonoBehaviour
     private void RetryStage()
     {
         Time.timeScale = 1f;
+        StageSceneTransitionState.Reset();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void ReturnToTitle()
     {
         Time.timeScale = 1f;
+        StageRunState.ResetForNewRun();
+        DebugStageSessionState.Reset();
+        StageSceneTransitionState.Reset();
         SceneManager.LoadScene(titleSceneName);
     }
 
@@ -149,11 +165,49 @@ public class StagePauseMenu : MonoBehaviour
         colors.selectedColor = buttonHighlightColor;
         colors.pressedColor = new Color(0.85f, 0.45f, 0.35f, 1f);
         button.colors = colors;
-        button.onClick.AddListener(action);
+        button.onClick.AddListener(() =>
+        {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayMenuConfirmSe();
+            }
+
+            action.Invoke();
+        });
+
+        EventTrigger eventTrigger = image.gameObject.AddComponent<EventTrigger>();
+        AddAudioEvent(eventTrigger, EventTriggerType.Select);
+        AddAudioEvent(eventTrigger, EventTriggerType.PointerEnter);
 
         TextMeshProUGUI text = CreateText("Label", image.transform, label, 25);
         Stretch(text.rectTransform);
         return button;
+    }
+
+    private void AddAudioEvent(EventTrigger trigger, EventTriggerType eventType)
+    {
+        if (trigger.triggers == null)
+        {
+            trigger.triggers = new System.Collections.Generic.List<EventTrigger.Entry>();
+        }
+
+        EventTrigger.Entry entry = new EventTrigger.Entry { eventID = eventType };
+        entry.callback.AddListener(_ => PlayMenuSelectSe());
+        trigger.triggers.Add(entry);
+    }
+
+    private void PlayMenuSelectSe()
+    {
+        if (suppressNextSelectionSe)
+        {
+            suppressNextSelectionSe = false;
+            return;
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMenuSelectSe();
+        }
     }
 
     private static Image CreateImage(string name, Transform parent, Color color)
@@ -196,9 +250,22 @@ public class StagePauseMenu : MonoBehaviour
 
     private static void EnsureEventSystem()
     {
-        if (FindAnyObjectByType<EventSystem>() == null)
+        EventSystem eventSystem = FindAnyObjectByType<EventSystem>();
+        if (eventSystem == null)
         {
-            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            GameObject eventSystemObject = new GameObject(
+                "EventSystem",
+                typeof(EventSystem),
+                typeof(InputSystemUIInputModule));
+            eventSystem = eventSystemObject.GetComponent<EventSystem>();
         }
+
+        InputSystemUIInputModule inputModule = eventSystem.GetComponent<InputSystemUIInputModule>();
+        if (inputModule == null)
+        {
+            inputModule = eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+        }
+
+        inputModule.AssignDefaultActions();
     }
 }

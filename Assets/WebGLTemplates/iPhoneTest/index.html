@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="{{{ PRODUCT_NAME }}}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        background: #05020a;
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #05020a;
+      }
+
+      #unity-container {
+        position: fixed;
+        inset: 0;
+        padding:
+          env(safe-area-inset-top)
+          env(safe-area-inset-right)
+          env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #05020a;
+      }
+
+      #unity-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: #05020a;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      #launch,
+      #rotate,
+      #loading,
+      #error {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 28px;
+        color: #fff5df;
+        text-align: center;
+        background: rgba(5, 2, 10, 0.96);
+      }
+
+      #launch-button {
+        min-width: 220px;
+        min-height: 58px;
+        border: 1px solid rgba(255, 220, 170, 0.72);
+        border-radius: 12px;
+        color: #fff5df;
+        font: inherit;
+        font-size: 18px;
+        font-weight: 700;
+        background: rgba(120, 12, 24, 0.92);
+      }
+
+      #fullscreen-guide {
+        max-width: 520px;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: rgba(255, 245, 223, 0.82);
+      }
+
+      #progress-track {
+        width: min(72vw, 420px);
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      #progress-bar {
+        width: 0;
+        height: 100%;
+        background: #d64242;
+        transition: width 120ms linear;
+      }
+
+      #boss-loader {
+        position: relative;
+        width: min(76vw, 520px);
+        height: 124px;
+        overflow: hidden;
+        border-bottom: 1px solid rgba(255, 220, 170, 0.32);
+      }
+
+      .loading-boss {
+        position: absolute;
+        bottom: 4px;
+        width: 96px;
+        height: 108px;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72));
+        animation: boss-bob 1.15s ease-in-out infinite alternate;
+      }
+
+      .boss-frame {
+        display: none;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .boss-frame.active {
+        display: block;
+      }
+
+      .loading-boss:nth-child(1) {
+        left: 36%;
+      }
+
+      .loading-boss:nth-child(2) {
+        left: 64%;
+        animation-delay: -0.42s;
+      }
+
+      @keyframes boss-bob {
+        from {
+          transform: translate(-50%, 1px) rotate(-2deg);
+        }
+        to {
+          transform: translate(-50%, -8px) rotate(2deg);
+        }
+      }
+
+      #loading,
+      #error,
+      #rotate {
+        display: none;
+      }
+
+      @media (orientation: portrait) {
+        #rotate {
+          display: flex;
+          z-index: 20;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="unity-container">
+      <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1"></canvas>
+    </main>
+
+    <section id="launch">
+      <strong>iPhoneは横向きでプレイしてください</strong>
+      <p id="fullscreen-guide"></p>
+      <button id="launch-button" type="button">全画面で起動</button>
+    </section>
+
+    <section id="loading">
+      <div id="boss-loader" aria-hidden="true">
+        <div class="loading-boss">
+          <img class="boss-frame active" src="LoadingBossSprites/player_0.png" alt="">
+          <img class="boss-frame" src="LoadingBossSprites/player_1.png" alt="">
+          <img class="boss-frame" src="LoadingBossSprites/player_2.png" alt="">
+          <img class="boss-frame" src="LoadingBossSprites/player_3.png" alt="">
+        </div>
+        <div id="random-loading-character" class="loading-boss"></div>
+      </div>
+      <span>読み込み中…</span>
+      <div id="progress-track"><div id="progress-bar"></div></div>
+    </section>
+
+    <section id="rotate">
+      <strong>端末を横向きにしてください</strong>
+    </section>
+
+    <section id="error"></section>
+
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const launch = document.querySelector("#launch");
+      const launchButton = document.querySelector("#launch-button");
+      const fullscreenGuide = document.querySelector("#fullscreen-guide");
+      const loading = document.querySelector("#loading");
+      const progressBar = document.querySelector("#progress-bar");
+      const errorPanel = document.querySelector("#error");
+      const randomCharacter = document.querySelector("#random-loading-character");
+      const randomCharacterPrefixes = ["boss_a", "boss_b", "boss_c", "boss_e"];
+      const selectedCharacter =
+        randomCharacterPrefixes[Math.floor(Math.random() * randomCharacterPrefixes.length)];
+      for (let frameIndex = 0; frameIndex < 4; frameIndex++) {
+        const frame = document.createElement("img");
+        frame.className = `boss-frame${frameIndex === 0 ? " active" : ""}`;
+        frame.src = `LoadingBossSprites/${selectedCharacter}_${frameIndex}.png`;
+        frame.alt = "";
+        randomCharacter.appendChild(frame);
+      }
+      const loadingBosses = Array.from(document.querySelectorAll(".loading-boss"));
+      const buildUrl = "Build";
+      const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      let hasStarted = false;
+      let loadingFrame = 0;
+      let loadingAnimationTimer = 0;
+      const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.navigator.standalone === true;
+
+      const config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        matchWebGLToCanvasSize: true,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      };
+
+      function showError(message) {
+        window.clearInterval(loadingAnimationTimer);
+        loading.style.display = "none";
+        errorPanel.textContent = "起動できませんでした。\n" + message;
+        errorPanel.style.display = "flex";
+      }
+
+      function startLoadingAnimation() {
+        loadingAnimationTimer = window.setInterval(() => {
+          loadingFrame = (loadingFrame + 1) % 4;
+          loadingBosses.forEach(boss => {
+            boss.querySelectorAll(".boss-frame").forEach((frame, frameIndex) => {
+              frame.classList.toggle("active", frameIndex === loadingFrame);
+            });
+          });
+        }, 170);
+      }
+
+      async function enterFullscreen() {
+        if (isStandalone || document.fullscreenElement || document.webkitFullscreenElement) {
+          return true;
+        }
+
+        const target = document.documentElement;
+        const requestFullscreen =
+          target.requestFullscreen ||
+          target.webkitRequestFullscreen ||
+          target.webkitRequestFullScreen;
+        if (!requestFullscreen) {
+          return false;
+        }
+
+        try {
+          await Promise.resolve(requestFullscreen.call(target, { navigationUI: "hide" }));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      async function startUnity() {
+        if (hasStarted || !window.matchMedia("(orientation: landscape)").matches) {
+          return;
+        }
+
+        hasStarted = true;
+        await enterFullscreen();
+        launch.style.display = "none";
+        loading.style.display = "flex";
+        startLoadingAnimation();
+
+        const script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = () => {
+          createUnityInstance(canvas, config, progress => {
+            progressBar.style.width = `${Math.round(progress * 100)}%`;
+          }).then(() => {
+            window.clearInterval(loadingAnimationTimer);
+            loading.style.display = "none";
+            canvas.focus();
+          }).catch(error => {
+            showError(error && error.message ? error.message : String(error));
+          });
+        };
+        script.onerror = () => showError("ローダーを取得できませんでした。");
+        document.body.appendChild(script);
+      }
+
+      if (isIPhone && !isStandalone) {
+        fullscreenGuide.textContent =
+          "URLバーを消すには、Safariの共有ボタン →「ホーム画面に追加」→ 追加したアイコンから起動してください。";
+        launchButton.textContent = "このまま起動";
+      } else if (isStandalone) {
+        fullscreenGuide.textContent = "ホーム画面モードで起動しています。";
+        launchButton.textContent = "起動";
+      } else {
+        fullscreenGuide.textContent = "起動時にブラウザへ全画面表示を要求します。";
+      }
+
+      launchButton.addEventListener("click", startUnity);
+      document.addEventListener("contextmenu", event => event.preventDefault());
+      document.addEventListener("touchmove", event => event.preventDefault(), { passive: false });
+    </script>
+  </body>
+</html>

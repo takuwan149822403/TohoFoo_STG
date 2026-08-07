@@ -1,0 +1,1469 @@
+fileFormatVersion: 2
+guid: 5a608af359f372a4181c347b3edac214
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1956608352428598599
+    second: Taikenban_Ending_Girl2_0
+  - first:
+      213: -4554780182963395601
+    second: Taikenban_Ending_Girl2_1
+  - first:
+      213: -8349670805865971888
+    second: Taikenban_Ending_Girl2_2
+  - first:
+      213: 7937989631338916676
+    second: Taikenban_Ending_Girl2_3
+  - first:
+      213: -3602294930900742836
+    second: Taikenban_Ending_Girl2_4
+  - first:
+      213: -4063687139442246999
+    second: Taikenban_Ending_Girl2_5
+  - first:
+      213: 1794697039220381611
+    second: Taikenban_Ending_Girl2_6
+  - first:
+      213: 1501291634646864002
+    second: Taikenban_Ending_Girl2_7
+  - first:
+      213: -3255874206753904625
+    second: Taikenban_Ending_Girl2_8
+  - first:
+      213: -1586691848376561833
+    second: Taikenban_Ending_Girl2_9
+  - first:
+      213: 7291207491854549297
+    second: Taikenban_Ending_Girl2_10
+  - first:
+      213: -7153039904906205101
+    second: Taikenban_Ending_Girl2_11
+  - first:
+      213: 186165608709754545
+    second: Taikenban_Ending_Girl2_12
+  - first:
+      213: 7093970325368508551
+    second: Taikenban_Ending_Girl2_13
+  - first:
+      213: -720688536125042205
+    second: Taikenban_Ending_Girl2_14
+  - first:
+      213: -7242763672660753027
+    second: Taikenban_Ending_Girl2_15
+  - first:
+      213: 1605464374017026144
+    second: Taikenban_Ending_Girl2_16
+  - first:
+      213: 8488058547139559444
+    second: Taikenban_Ending_Girl2_17
+  - first:
+      213: 928757688140809646
+    second: Taikenban_Ending_Girl2_18
+  - first:
+      213: 1898527868832427821
+    second: Taikenban_Ending_Girl2_19
+  - first:
+      213: 6913824256757386646
+    second: Taikenban_Ending_Girl2_20
+  - first:
+      213: 5777198964687132103
+    second: Taikenban_Ending_Girl2_21
+  - first:
+      213: -1684966483712798050
+    second: Taikenban_Ending_Girl2_22
+  - first:
+      213: 409273902987721434
+    second: Taikenban_Ending_Girl2_23
+  - first:
+      213: -5287072724943974660
+    second: Taikenban_Ending_Girl2_24
+  - first:
+      213: -2961803191167448461
+    second: Taikenban_Ending_Girl2_25
+  - first:
+      213: -8381421704228516150
+    second: Taikenban_Ending_Girl2_26
+  - first:
+      213: -4892877965873456429
+    second: Taikenban_Ending_Girl2_27
+  - first:
+      213: 1386352585876125345
+    second: Taikenban_Ending_Girl2_28
+  - first:
+      213: -7166383107013740519
+    second: Taikenban_Ending_Girl2_29
+  - first:
+      213: -3193854642667042906
+    second: Taikenban_Ending_Girl2_30
+  - first:
+      213: 5723414834295927922
+    second: Taikenban_Ending_Girl2_31
+  - first:
+      213: 7721321031464039266
+    second: Taikenban_Ending_Girl2_32
+  - first:
+      213: 7573385733636470170
+    second: Taikenban_Ending_Girl2_33
+  - first:
+      213: 6673288054930812898
+    second: Taikenban_Ending_Girl2_34
+  - first:
+      213: -3302687355738780991
+    second: Taikenban_Ending_Girl2_35
+  - first:
+      213: 3778142019533601533
+    second: Taikenban_Ending_Girl2_36
+  - first:
+      213: 2758350186191533769
+    second: Taikenban_Ending_Girl2_37
+  - first:
+      213: -6914449946543895324
+    second: Taikenban_Ending_Girl2_38
+  - first:
+      213: -8727211241872879847
+    second: Taikenban_Ending_Girl2_39
+  - first:
+      213: -1720116018652377219
+    second: Taikenban_Ending_Girl2_40
+  - first:
+      213: -6493707701946387149
+    second: Taikenban_Ending_Girl2_41
+  - first:
+      213: 7107893047514591752
+    second: Taikenban_Ending_Girl2_42
+  - first:
+      213: 9086749815179501143
+    second: Taikenban_Ending_Girl2_43
+  - first:
+      213: -6346225893893037258
+    second: Taikenban_Ending_Girl2_44
+  - first:
+      213: -716940426949160823
+    second: Taikenban_Ending_Girl2_45
+  - first:
+      213: -5970000717923857131
+    second: Taikenban_Ending_Girl2_46
+  - first:
+      213: 5916434997491186002
+    second: Taikenban_Ending_Girl2_47
+  - first:
+      213: 2448612183653160135
+    second: Taikenban_Ending_Girl2_48
+  - first:
+      213: 6889083975455691316
+    second: Taikenban_Ending_Girl2_49
+  - first:
+      213: -8412215906103631757
+    second: Taikenban_Ending_Girl2_50
+  - first:
+      213: -4672361172256680461
+    second: Taikenban_Ending_Girl2_51
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_0
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 723
+        width: 282
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 745a1131ee4472b10800000000000000
+      internalID: 1956608352428598599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_1
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 811
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe36a7c4e8b2ac0c0800000000000000
+      internalID: -4554780182963395601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_2
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 766
+        width: 351
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05fb8e8f3a2002c80800000000000000
+      internalID: -8349670805865971888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_3
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 763
+        width: 27
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44ba0be2387692e60800000000000000
+      internalID: 7937989631338916676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_4
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 765
+        width: 220
+        height: 199
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4d887b98d3120ec0800000000000000
+      internalID: -3602294930900742836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_5
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 804
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aab837b312ea97c0800000000000000
+      internalID: -4063687139442246999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_6
+      rect:
+        serializedVersion: 2
+        x: 1087
+        y: 757
+        width: 353
+        height: 207
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba71d2ec27b08e810800000000000000
+      internalID: 1794697039220381611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_7
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 756
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 280546b99c8a5d410800000000000000
+      internalID: 1501291634646864002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_8
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 751
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f08a319c8afc0d2d0800000000000000
+      internalID: -3255874206753904625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_9
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 739
+        width: 24
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75fc189ab20faf9e0800000000000000
+      internalID: -1586691848376561833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_10
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 735
+        width: 50
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13148a755929f2560800000000000000
+      internalID: 7291207491854549297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_11
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 761
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3582fdbda1c4bbc90800000000000000
+      internalID: -7153039904906205101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_12
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 732
+        width: 51
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1be0a8082a4659200800000000000000
+      internalID: 186165608709754545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_13
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 731
+        width: 80
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78090caec68d27260800000000000000
+      internalID: 7093970325368508551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_14
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 744
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e1129248999ff5f0800000000000000
+      internalID: -720688536125042205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_15
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 723
+        width: 118
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75c3f240d88c7b90800000000000000
+      internalID: -7242763672660753027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_16
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 724
+        width: 35
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06864d09751c74610800000000000000
+      internalID: 1605464374017026144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_17
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 726
+        width: 42
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 410c8f6e644abc570800000000000000
+      internalID: 8488058547139559444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_18
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 459
+        width: 274
+        height: 179
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea5cb04523c93ec00800000000000000
+      internalID: 928757688140809646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_19
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 626
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2fafe1b90de85a10800000000000000
+      internalID: 1898527868832427821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_20
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 446
+        width: 239
+        height: 187
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69dc08fc786d2ff50800000000000000
+      internalID: 6913824256757386646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_21
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 404
+        width: 176
+        height: 234
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c55ee679dbbc2050800000000000000
+      internalID: 5777198964687132103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_22
+      rect:
+        serializedVersion: 2
+        x: 1318
+        y: 611
+        width: 22
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e921cdf09ebcd98e0800000000000000
+      internalID: -1684966483712798050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_23
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 550
+        width: 44
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adabb6342780ea500800000000000000
+      internalID: 409273902987721434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_24
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 406
+        width: 188
+        height: 169
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfece086e5b80a6b0800000000000000
+      internalID: -5287072724943974660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_25
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 437
+        width: 188
+        height: 187
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37a88df90bf85e6d0800000000000000
+      internalID: -2961803191167448461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_26
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 437
+        width: 103
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acec5bedd553fab80800000000000000
+      internalID: -8381421704228516150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_27
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 463
+        width: 28
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dad6c2e961091cb0800000000000000
+      internalID: -4892877965873456429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_28
+      rect:
+        serializedVersion: 2
+        x: 1146
+        y: 483
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a63796e4505d3310800000000000000
+      internalID: 1386352585876125345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_29
+      rect:
+        serializedVersion: 2
+        x: 1371
+        y: 430
+        width: 82
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 918f5168884eb8c90800000000000000
+      internalID: -7166383107013740519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_30
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 463
+        width: 18
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a7499fcf162da3d0800000000000000
+      internalID: -3193854642667042906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_31
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 462
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 274f864c777ad6f40800000000000000
+      internalID: 5723414834295927922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_32
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 446
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 263ba2d9194a72b60800000000000000
+      internalID: 7721321031464039266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_33
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 434
+        width: 32
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a95b96003321a1960800000000000000
+      internalID: 7573385733636470170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_34
+      rect:
+        serializedVersion: 2
+        x: 1260
+        y: 451
+        width: 17
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ef220e11284c9c50800000000000000
+      internalID: 6673288054930812898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_35
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 428
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ca040d295f7a22d0800000000000000
+      internalID: -3302687355738780991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_36
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 435
+        width: 20
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfaf6493628ae6430800000000000000
+      internalID: 3778142019533601533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_37
+      rect:
+        serializedVersion: 2
+        x: 1405
+        y: 421
+        width: 46
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c6341641e0a74620800000000000000
+      internalID: 2758350186191533769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_38
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 417
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ec480f6860fa00a0800000000000000
+      internalID: -6914449946543895324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_39
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 426
+        width: 15
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91f0f504d97b2e680800000000000000
+      internalID: -8727211241872879847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_40
+      rect:
+        serializedVersion: 2
+        x: 1355
+        y: 414
+        width: 47
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7f04c7389be028e0800000000000000
+      internalID: -1720116018652377219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_41
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 307
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 335744e0047b1e5a0800000000000000
+      internalID: -6493707701946387149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_42
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 307
+        width: 22
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8027396411f44a260800000000000000
+      internalID: 7107893047514591752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_43
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 307
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75ede9030de9a1e70800000000000000
+      internalID: 9086749815179501143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_44
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 307
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 633ae1a5c2dade7a0800000000000000
+      internalID: -6346225893893037258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_45
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 53
+        width: 297
+        height: 260
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 980149eea7aec06f0800000000000000
+      internalID: -716940426949160823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_46
+      rect:
+        serializedVersion: 2
+        x: 1239
+        y: 53
+        width: 292
+        height: 260
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51d425b3afb462da0800000000000000
+      internalID: -5970000717923857131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_47
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 53
+        width: 233
+        height: 249
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 259b62a98466b1250800000000000000
+      internalID: 5916434997491186002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_48
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 53
+        width: 231
+        height: 253
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c41757cec73bf120800000000000000
+      internalID: 2448612183653160135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_49
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 53
+        width: 276
+        height: 248
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4325fd03061fa9f50800000000000000
+      internalID: 6889083975455691316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_50
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 106
+        width: 69
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3706dc6043ec14b80800000000000000
+      internalID: -8412215906103631757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Taikenban_Ending_Girl2_51
+      rect:
+        serializedVersion: 2
+        x: 1534
+        y: 118
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f51051e440782fb0800000000000000
+      internalID: -4672361172256680461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Taikenban_Ending_Girl2_0: 1956608352428598599
+      Taikenban_Ending_Girl2_1: -4554780182963395601
+      Taikenban_Ending_Girl2_10: 7291207491854549297
+      Taikenban_Ending_Girl2_11: -7153039904906205101
+      Taikenban_Ending_Girl2_12: 186165608709754545
+      Taikenban_Ending_Girl2_13: 7093970325368508551
+      Taikenban_Ending_Girl2_14: -720688536125042205
+      Taikenban_Ending_Girl2_15: -7242763672660753027
+      Taikenban_Ending_Girl2_16: 1605464374017026144
+      Taikenban_Ending_Girl2_17: 8488058547139559444
+      Taikenban_Ending_Girl2_18: 928757688140809646
+      Taikenban_Ending_Girl2_19: 1898527868832427821
+      Taikenban_Ending_Girl2_2: -8349670805865971888
+      Taikenban_Ending_Girl2_20: 6913824256757386646
+      Taikenban_Ending_Girl2_21: 5777198964687132103
+      Taikenban_Ending_Girl2_22: -1684966483712798050
+      Taikenban_Ending_Girl2_23: 409273902987721434
+      Taikenban_Ending_Girl2_24: -5287072724943974660
+      Taikenban_Ending_Girl2_25: -2961803191167448461
+      Taikenban_Ending_Girl2_26: -8381421704228516150
+      Taikenban_Ending_Girl2_27: -4892877965873456429
+      Taikenban_Ending_Girl2_28: 1386352585876125345
+      Taikenban_Ending_Girl2_29: -7166383107013740519
+      Taikenban_Ending_Girl2_3: 7937989631338916676
+      Taikenban_Ending_Girl2_30: -3193854642667042906
+      Taikenban_Ending_Girl2_31: 5723414834295927922
+      Taikenban_Ending_Girl2_32: 7721321031464039266
+      Taikenban_Ending_Girl2_33: 7573385733636470170
+      Taikenban_Ending_Girl2_34: 6673288054930812898
+      Taikenban_Ending_Girl2_35: -3302687355738780991
+      Taikenban_Ending_Girl2_36: 3778142019533601533
+      Taikenban_Ending_Girl2_37: 2758350186191533769
+      Taikenban_Ending_Girl2_38: -6914449946543895324
+      Taikenban_Ending_Girl2_39: -8727211241872879847
+      Taikenban_Ending_Girl2_4: -3602294930900742836
+      Taikenban_Ending_Girl2_40: -1720116018652377219
+      Taikenban_Ending_Girl2_41: -6493707701946387149
+      Taikenban_Ending_Girl2_42: 7107893047514591752
+      Taikenban_Ending_Girl2_43: 9086749815179501143
+      Taikenban_Ending_Girl2_44: -6346225893893037258
+      Taikenban_Ending_Girl2_45: -716940426949160823
+      Taikenban_Ending_Girl2_46: -5970000717923857131
+      Taikenban_Ending_Girl2_47: 5916434997491186002
+      Taikenban_Ending_Girl2_48: 2448612183653160135
+      Taikenban_Ending_Girl2_49: 6889083975455691316
+      Taikenban_Ending_Girl2_5: -4063687139442246999
+      Taikenban_Ending_Girl2_50: -8412215906103631757
+      Taikenban_Ending_Girl2_51: -4672361172256680461
+      Taikenban_Ending_Girl2_6: 1794697039220381611
+      Taikenban_Ending_Girl2_7: 1501291634646864002
+      Taikenban_Ending_Girl2_8: -3255874206753904625
+      Taikenban_Ending_Girl2_9: -1586691848376561833
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

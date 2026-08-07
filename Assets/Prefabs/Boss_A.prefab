@@ -173,8 +173,12 @@ MonoBehaviour:
   health: 500
   scoreValue: 2000
   enemyBulletPrefab: {fileID: 8162947305612384002, guid: 4222b6f613bd6425480503622d93900d, type: 3}
-  powerItemPrefab: {fileID: 9124672801820301001, guid: f038c921861eab7688420460a941a39b, type: 3}
+  defaultItemPrefab: {fileID: 9124672801820301001, guid: f038c921861eab7688420460a941a39b, type: 3}
   playerAreaCollider: {fileID: 0}
+  middleDownMoveSpeedMultiplier: 0.72
+  middleDownExitHeightRate: 0.8
+  middleDownExitY: 3
+  bossName: HOTARU KUROBA
   topAreaYOffset: 0.9
   horizontalMoveSpeed: 2.2
   smallMoveSpeedMultiplier: 0.45
@@ -190,6 +194,7 @@ MonoBehaviour:
   smallBulletPrefab: {fileID: 8162947305612384002, guid: 7c243601dd5c2e66f9d74e7e21a10eb0, type: 3}
   largeBulletPrefab: {fileID: 2365818213469353580, guid: f72f08474d75682f9844b2d6e5a8cf7e, type: 3}
   laserBulletPrefab: {fileID: 5386672109457584012, guid: e4e721749c887f92993e767dab94b7ff, type: 3}
+  curvedLaserPrefab: {fileID: 410000000000000003, guid: 3bc7ad06877a45dbb11dd823ff302766, type: 3}
   laserSpeed: 4.5
   laserLifeTime: 4
   phaseOneRingInterval: 0.65
@@ -201,6 +206,7 @@ MonoBehaviour:
   spriteAnimator: {fileID: 2396842599273846158}
   spellStatusNameCharacterSize: 0.05
   spellStatusNameMaxWidthRatio: 0.36
+  spellStatusYOffset: 0.05
 --- !u!114 &2396842599273846158
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -214,6 +220,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   targetRenderer: {fileID: 3587068859414859146}
+  animationSet: {fileID: 0}
   framesPerSecond: 6
   animateWhenIdle: 1
   flipLeftFrames: 0

@@ -2,6 +2,20 @@ using UnityEngine;
 
 public class EnemyBullet : MonoBehaviour
 {
+    // Grazeエリアへ一度でも触れた通常弾かどうかです。
+    [HideInInspector] public bool isGraze;
+
+    public bool TryMarkGrazed()
+    {
+        if (isGraze)
+        {
+            return false;
+        }
+
+        isGraze = true;
+        return true;
+    }
+
     // Initialize前でも下方向に動くよう、デフォルト値を持たせています。
     private Vector2 moveDirection = Vector2.down;
     private float moveSpeed = 7.5f;
@@ -16,7 +30,7 @@ public class EnemyBullet : MonoBehaviour
     {
         // Enemy側で決めた方向と速度で直進する弾として初期化します。
         moveDirection = direction.normalized;
-        moveSpeed = speed;
+        moveSpeed = GameDifficultyRuntime.ScaleBulletSpeed(speed);
         moveStartTime = Time.time;
         swayAmplitude = 0f;
         swayFrequency = 0f;
@@ -89,5 +103,10 @@ public class EnemyBullet : MonoBehaviour
         }
 
         return velocity;
+    }
+
+    private void OnDestroy()
+    {
+        EnemyBulletDestructionEffect.TrySpawn(this);
     }
 }

@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 public class Enemy : MonoBehaviour
 {
+    private static readonly HashSet<Enemy> StationaryStageEnemies = new HashSet<Enemy>();
+
     protected virtual bool DestroyImmediatelyOnDefeat => true;
     // PlayerBulletが当たるたびに減る体力です。0以下になるとEnemyを削除します。
     [SerializeField] private int health = 3;
@@ -28,12 +31,18 @@ public class Enemy : MonoBehaviour
     private int initialHealth;
     private bool usesStageDefinition;
     private Vector2 stageMoveDirection;
-    private float stageMoveSpeed = 1.8f;
+    [SerializeField, Min(0.1f)] private float stageMoveSpeed = 1.4f;
     [SerializeField, Range(0.1f, 1f)] private float middleDownMoveSpeedMultiplier = 0.72f;
+    [SerializeField, Range(0f, 1f)] private float middleDownExitHeightRate = 0.8f;
     [SerializeField] private float middleDownExitY = 3f;
     private bool usesMiddleDownMove;
     private bool isMiddleDownExitingSide;
     private float middleDownExitDirectionX;
+    [SerializeField, Range(0.1f, 0.9f)] private float stopPositionHeightRate = 0.68f;
+    [SerializeField, Min(0.1f)] private float stationaryAvoidanceRadius = 1.15f;
+    [SerializeField, Min(0f)] private float stationaryAvoidanceStrength = 1.35f;
+    private bool usesStopAtPositionMove;
+    private bool isStationaryAtStagePosition;
     private ushort stageNormalBulletMethodId;
     private float stageNextBulletTime;
     private float stageBulletInterval = 1.2f;
@@ -49,6 +58,7 @@ public class Enemy : MonoBehaviour
     public float CurrentHealthRate => HealthRate;
     public int CurrentHealth => health;
     public int InitialHealth => initialHealth;
+    public bool IsStationaryAtStagePosition => isStationaryAtStagePosition;
 
     public virtual void Initialize(Player player, EnemyBullet bulletPrefab, GameManager ownerGameManager)
     {
@@ -92,10 +102,19 @@ public class Enemy : MonoBehaviour
         stageMoveDirection = GetMoveVector(enemyDefinition.moveDirection);
         usesMiddleDownMove = enemyDefinition.moveDirection == StageEnemyMoveDirection.DownMiddleRight
             || enemyDefinition.moveDirection == StageEnemyMoveDirection.DownMiddleLeft;
+        usesStopAtPositionMove = enemyDefinition.moveDirection == StageEnemyMoveDirection.DownStop;
+        SetStationaryAtStagePosition(false);
         middleDownExitDirectionX = enemyDefinition.moveDirection == StageEnemyMoveDirection.DownMiddleLeft ? -1f : 1f;
         isMiddleDownExitingSide = false;
         stageNormalBulletMethodId = enemyDefinition.normalBulletMethodId;
-        stageNextBulletTime = Time.time + stageBulletInterval;
+        stageNextBulletTime = Time.time
+            + Enemy_Nomal_Bullet_Method.GetFireInterval(stageNormalBulletMethodId, stageBulletInterval);
+
+        Rigidbody2D enemyRigidbody = GetComponent<Rigidbody2D>();
+        if (enemyRigidbody != null)
+        {
+            enemyRigidbody.linearVelocity = Vector2.zero;
+        }
     }
 
     public void SetHealthFromStage(int stageHealth)
@@ -107,6 +126,18 @@ public class Enemy : MonoBehaviour
 
         health = stageHealth;
         initialHealth = health;
+    }
+
+    public void ApplyHealthMultiplier(float multiplier)
+    {
+        if (initialHealth <= 0 || multiplier <= 0f)
+        {
+            return;
+        }
+
+        int adjustedHealth = Mathf.Max(1, Mathf.RoundToInt(initialHealth * multiplier));
+        health = adjustedHealth;
+        initialHealth = adjustedHealth;
     }
 
     protected void SetCurrentHealthFromPercent(int healthPercent)
@@ -158,6 +189,12 @@ public class Enemy : MonoBehaviour
         return bullet;
     }
 
+    // Stage定義のレーザー弾幕から呼び出します。レーザーを持つEnemyだけが上書きします。
+    public virtual bool SpawnStageEnemyLaser(Vector3 spawnPosition, Vector2 direction, float speed, float lifeTime)
+    {
+        return false;
+    }
+
     protected virtual void Awake()
     {
         initialHealth = health;
@@ -205,23 +242,164 @@ public class Enemy : MonoBehaviour
 
     protected virtual void MoveEnemy()
     {
-        if (!usesStageDefinition)
+        if (!usesStageDefinition || isStationaryAtStagePosition)
         {
             return;
         }
 
-        if (usesMiddleDownMove && !isMiddleDownExitingSide && transform.position.y <= middleDownExitY)
+        float speedMultiplier = usesMiddleDownMove ? middleDownMoveSpeedMultiplier : 1f;
+        float moveDistance = stageMoveSpeed * speedMultiplier * Time.deltaTime;
+
+        if (usesStopAtPositionMove)
         {
-            // Y=3付近へ到達した後は下降を止め、PlayerAreaの左右側面から退出します。
-            Vector3 exitStartPosition = transform.position;
-            exitStartPosition.y = middleDownExitY;
-            transform.position = exitStartPosition;
-            stageMoveDirection = new Vector2(middleDownExitDirectionX, 0f);
-            isMiddleDownExitingSide = true;
+            MoveToStageStopPosition(moveDistance);
+            return;
         }
 
-        float speedMultiplier = usesMiddleDownMove ? middleDownMoveSpeedMultiplier : 1f;
-        transform.position += (Vector3)(stageMoveDirection * stageMoveSpeed * speedMultiplier * Time.deltaTime);
+        if (!usesMiddleDownMove)
+        {
+            Vector2 moveDirection = ApplyStationaryEnemyAvoidance(stageMoveDirection);
+            transform.position += (Vector3)(moveDirection * moveDistance);
+            return;
+        }
+
+        float exitY = GetMiddleDownExitY();
+        Vector3 currentPosition = transform.position;
+        if (isMiddleDownExitingSide)
+        {
+            currentPosition.y = exitY;
+            currentPosition.x += middleDownExitDirectionX * moveDistance;
+            transform.position = currentPosition;
+            return;
+        }
+
+        Vector2 frameOffset = ApplyStationaryEnemyAvoidance(stageMoveDirection) * moveDistance;
+        float nextY = currentPosition.y + frameOffset.y;
+        if (currentPosition.y > exitY && nextY > exitY)
+        {
+            transform.position = currentPosition + (Vector3)frameOffset;
+            return;
+        }
+
+        // このフレーム内で退出Yを跨ぐ場合、交点まで下降して残り時間を横移動へ使います。
+        float crossingRate = 0f;
+        if (currentPosition.y > exitY && frameOffset.y < 0f)
+        {
+            crossingRate = Mathf.Clamp01((exitY - currentPosition.y) / frameOffset.y);
+        }
+
+        currentPosition += (Vector3)(frameOffset * crossingRate);
+        currentPosition.y = exitY;
+        currentPosition.x += middleDownExitDirectionX * moveDistance * (1f - crossingRate);
+        transform.position = currentPosition;
+        stageMoveDirection = new Vector2(middleDownExitDirectionX, 0f);
+        isMiddleDownExitingSide = true;
+    }
+
+    private void MoveToStageStopPosition(float moveDistance)
+    {
+        float targetY = GetStageStopY();
+        Vector3 position = transform.position;
+        position.y = Mathf.MoveTowards(position.y, targetY, moveDistance);
+        transform.position = position;
+
+        if (Mathf.Abs(position.y - targetY) <= 0.001f)
+        {
+            SetStationaryAtStagePosition(true);
+        }
+    }
+
+    private float GetStageStopY()
+    {
+        if (playerAreaCollider == null)
+        {
+            playerAreaCollider = FindPlayerAreaCollider();
+        }
+
+        if (playerAreaCollider == null)
+        {
+            return middleDownExitY;
+        }
+
+        Bounds bounds = playerAreaCollider.bounds;
+        return Mathf.Lerp(bounds.min.y, bounds.max.y, stopPositionHeightRate);
+    }
+
+    private Vector2 ApplyStationaryEnemyAvoidance(Vector2 desiredDirection)
+    {
+        if (StationaryStageEnemies.Count == 0 || stationaryAvoidanceStrength <= 0f)
+        {
+            return desiredDirection;
+        }
+
+        Vector2 position = transform.position;
+        Vector2 avoidance = Vector2.zero;
+        foreach (Enemy obstacle in StationaryStageEnemies)
+        {
+            if (obstacle == null || obstacle == this || !obstacle.isActiveAndEnabled)
+            {
+                continue;
+            }
+
+            Vector2 offset = position - (Vector2)obstacle.transform.position;
+            float distance = offset.magnitude;
+            if (distance <= 0.001f || distance >= stationaryAvoidanceRadius)
+            {
+                continue;
+            }
+
+            float weight = 1f - distance / stationaryAvoidanceRadius;
+            avoidance += offset / distance * weight;
+        }
+
+        Vector2 combined = desiredDirection + avoidance * stationaryAvoidanceStrength;
+        if (combined.sqrMagnitude <= 0.0001f)
+        {
+            return desiredDirection;
+        }
+
+        // 回避で進行方向そのものが反転しないよう、元の進行成分を最低限残します。
+        Vector2 normalized = combined.normalized;
+        if (Vector2.Dot(normalized, desiredDirection) < 0.2f)
+        {
+            normalized = (normalized + desiredDirection * 0.8f).normalized;
+        }
+
+        return normalized;
+    }
+
+    private void SetStationaryAtStagePosition(bool stationary)
+    {
+        isStationaryAtStagePosition = stationary;
+        if (stationary)
+        {
+            StationaryStageEnemies.Add(this);
+        }
+        else
+        {
+            StationaryStageEnemies.Remove(this);
+        }
+    }
+
+    protected virtual void OnDisable()
+    {
+        StationaryStageEnemies.Remove(this);
+    }
+
+    private float GetMiddleDownExitY()
+    {
+        if (playerAreaCollider == null)
+        {
+            playerAreaCollider = FindPlayerAreaCollider();
+        }
+
+        if (playerAreaCollider == null)
+        {
+            return middleDownExitY;
+        }
+
+        Bounds areaBounds = playerAreaCollider.bounds;
+        return Mathf.Lerp(areaBounds.min.y, areaBounds.max.y, middleDownExitHeightRate);
     }
 
     protected virtual bool ShouldDestroyOutsidePlayerArea()
@@ -269,6 +447,11 @@ public class Enemy : MonoBehaviour
     public void PlayStageEnemyBulletSound()
     {
         PlayEnemyBulletSound();
+    }
+
+    public void PlayStageEnemyLaserSound()
+    {
+        PlayEnemyLaserSound();
     }
 
     protected void PlayEnemyLaserSound()
@@ -353,7 +536,7 @@ public class Enemy : MonoBehaviour
 
     private void UpdateStageDefinitionBullet()
     {
-        if (!usesStageDefinition || stageNormalBulletMethodId == 0 || enemyBulletPrefab == null)
+        if (!usesStageDefinition || stageNormalBulletMethodId == 0)
         {
             return;
         }
@@ -366,10 +549,18 @@ public class Enemy : MonoBehaviour
         Vector3 spawnPosition = transform.position + Vector3.up * stageBulletSpawnYOffset;
         if (Enemy_Nomal_Bullet_Method.Fire(this, stageNormalBulletMethodId, spawnPosition, enemyBulletPrefab))
         {
-            PlayEnemyBulletSound();
+            if (Enemy_Nomal_Bullet_Method.IsLaserMethod(stageNormalBulletMethodId))
+            {
+                PlayEnemyLaserSound();
+            }
+            else
+            {
+                PlayEnemyBulletSound();
+            }
         }
 
-        stageNextBulletTime = Time.time + stageBulletInterval;
+        stageNextBulletTime = Time.time
+            + Enemy_Nomal_Bullet_Method.GetFireInterval(stageNormalBulletMethodId, stageBulletInterval);
     }
 
     private Vector2 GetMoveVector(StageEnemyMoveDirection direction)
@@ -390,6 +581,8 @@ public class Enemy : MonoBehaviour
                 return new Vector2(0.45f, -1f).normalized;
             case StageEnemyMoveDirection.DownMiddleLeft:
                 return new Vector2(-0.45f, -1f).normalized;
+            case StageEnemyMoveDirection.DownStop:
+                return Vector2.down;
             case StageEnemyMoveDirection.Up:
                 return Vector2.up;
             case StageEnemyMoveDirection.Down:
@@ -421,6 +614,11 @@ public class Enemy : MonoBehaviour
 
         // PlayerBulletが当たったら弾を消し、弾ごとの威力でEnemyの体力を減らします。
         Destroy(playerBullet.gameObject);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayPlayerBulletHitSe();
+        }
+
         TakeDamage(playerBullet.Damage);
     }
 

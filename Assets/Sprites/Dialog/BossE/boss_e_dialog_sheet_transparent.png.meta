@@ -1,0 +1,403 @@
+fileFormatVersion: 2
+guid: 116a096391e9315b885242df1ff954b9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8761812583040654485
+    second: boss_e_dialog_sheet_transparent_0
+  - first:
+      213: -4042846783510784133
+    second: boss_e_dialog_sheet_transparent_1
+  - first:
+      213: 1847632380520565114
+    second: boss_e_dialog_sheet_transparent_2
+  - first:
+      213: 7722784101262222163
+    second: boss_e_dialog_sheet_transparent_3
+  - first:
+      213: -4225958934577291853
+    second: boss_e_dialog_sheet_transparent_4
+  - first:
+      213: -364043425362750332
+    second: boss_e_dialog_sheet_transparent_5
+  - first:
+      213: 7266323506920466430
+    second: boss_e_dialog_sheet_transparent_6
+  - first:
+      213: 7817061577823064206
+    second: boss_e_dialog_sheet_transparent_7
+  - first:
+      213: 8934283126532147508
+    second: boss_e_dialog_sheet_transparent_8
+  - first:
+      213: -8835521395615721992
+    second: boss_e_dialog_sheet_transparent_9
+  - first:
+      213: -6986986019077569619
+    second: boss_e_dialog_sheet_transparent_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_0
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 831
+        width: 154
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b636057b0e9c76680800000000000000
+      internalID: -8761812583040654485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_1
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 831
+        width: 152
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b775283354ce4e7c0800000000000000
+      internalID: -4042846783510784133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_2
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 831
+        width: 154
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7900746cdb14a910800000000000000
+      internalID: 1847632380520565114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_3
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 831
+        width: 162
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 353e4c81937dc2b60800000000000000
+      internalID: 7722784101262222163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_4
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 832
+        width: 151
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bdd1253db06a55c0800000000000000
+      internalID: -4225958934577291853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_5
+      rect:
+        serializedVersion: 2
+        x: 1459
+        y: 830
+        width: 160
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 484df64fe68a2faf0800000000000000
+      internalID: -364043425362750332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 63
+        width: 606
+        height: 729
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef7a01d1bba27d460800000000000000
+      internalID: 7266323506920466430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_7
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 66
+        width: 267
+        height: 723
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e809f75a618cb7c60800000000000000
+      internalID: 7817061577823064206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_8
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 63
+        width: 281
+        height: 733
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43907bfea23fcfb70800000000000000
+      internalID: 8934283126532147508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_9
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 60
+        width: 289
+        height: 728
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f516f07a1ce16580800000000000000
+      internalID: -8835521395615721992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_e_dialog_sheet_transparent_10
+      rect:
+        serializedVersion: 2
+        x: 1417
+        y: 68
+        width: 267
+        height: 705
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da3c24afb3d390f90800000000000000
+      internalID: -6986986019077569619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      boss_e_dialog_sheet_transparent_0: -8761812583040654485
+      boss_e_dialog_sheet_transparent_1: -4042846783510784133
+      boss_e_dialog_sheet_transparent_10: -6986986019077569619
+      boss_e_dialog_sheet_transparent_2: 1847632380520565114
+      boss_e_dialog_sheet_transparent_3: 7722784101262222163
+      boss_e_dialog_sheet_transparent_4: -4225958934577291853
+      boss_e_dialog_sheet_transparent_5: -364043425362750332
+      boss_e_dialog_sheet_transparent_6: 7266323506920466430
+      boss_e_dialog_sheet_transparent_7: 7817061577823064206
+      boss_e_dialog_sheet_transparent_8: 8934283126532147508
+      boss_e_dialog_sheet_transparent_9: -8835521395615721992
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

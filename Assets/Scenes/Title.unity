@@ -166,18 +166,21 @@ MonoBehaviour:
   mode: 0
   titleSceneName: Title
   playerSelectSceneName: PlayerSelect
+  musicLoomSceneName: MusicLoom
   gameSceneName: Stage01
   referenceResolution: {x: 1280, y: 720}
   screenMatch: 0.5
   primaryFontName: Noto Serif CJK JP
   fallbackFontName: Noto Sans CJK JP
   baseFontSize: 42
-  frontEndBgm: {fileID: 8300000, guid: f88aa8a777cf4da1b90f31df85581036, type: 3}
+  frontEndBgm: {fileID: 8300000, guid: a66ca4c53f4bb485d92f02ccbf0f8bd5, type: 3}
   menuConfirmSe: {fileID: 8300000, guid: bf1e9afbc14745ce9b4b2964b5323657, type: 3}
   menuSelectSe: {fileID: 8300000, guid: 21c1d70381964362acf007510c36b750, type: 3}
   frontEndBgmVolume: 0.65
   menuSeVolume: 0.8
   gameStartDelayAfterConfirm: 0.12
+  titleBackground: {fileID: 8842318741531575901, guid: 8c83c4b1bf581cfed89b5ae69889b047, type: 3}
+  playerSelectBackground: {fileID: -1307377490850736908, guid: 8b46bfe01c6d6fde3a17edea1eb79368, type: 3}
   backgroundColor: {r: 0.035, g: 0.025, b: 0.055, a: 1}
   crimsonGlowColor: {r: 0.28, g: 0.025, b: 0.035, a: 0.72}
   crimsonGlowWidth: 0.54
@@ -198,66 +201,22 @@ MonoBehaviour:
   - {x: 1030, y: -560}
   - {x: 1120, y: -620}
   - {x: 1190, y: -535}
-  buttonSize: {x: 310, y: 62}
-  buttonFontSize: 26
-  buttonColor: {r: 0.34, g: 0.045, b: 0.06, a: 0.92}
   buttonTextColor: {r: 1, g: 0.93, b: 0.8, a: 1}
-  buttonHighlightColor: {r: 1, g: 0.72, b: 0.45, a: 1}
-  buttonPressedColor: {r: 0.8, g: 0.4, b: 0.3, a: 1}
-  titleText: "\u306A\u3093\u3067\u3082\u5F3E\u5E55Jupiter"
-  titleFontSize: 66
-  titleColor: {r: 1, g: 0.91, b: 0.76, a: 1}
-  titleAnchorMin: {x: 0.07, y: 0.52}
-  titleAnchorMax: {x: 0.57, y: 0.82}
-  subtitleText: AUTUMNAL NEET CHRONICLE
-  subtitleFontSize: 20
-  subtitleColor: {r: 1, g: 0.66, b: 0.35, a: 0.9}
-  subtitleAnchorMin: {x: 0.075, y: 0.47}
-  subtitleAnchorMax: {x: 0.55, y: 0.55}
-  catchCopyText: "\u305F\u304B\u3057\u304C\u821E\u3046\u591C\u3001\u5883\u754C\u306F\u3075\u305F\u305F\u3073\u958B\u304F\u3002"
-  catchCopyFontSize: 24
-  catchCopyColor: {r: 0.9, g: 0.83, b: 0.79, a: 0.88}
-  catchCopyAnchorMin: {x: 0.075, y: 0.35}
-  catchCopyAnchorMax: {x: 0.55, y: 0.45}
-  startButtonText: GAME START
-  startButtonAnchor: {x: 0.73, y: 0.36}
-  quitButtonText: QUIT
-  quitButtonAnchor: {x: 0.73, y: 0.23}
-  titleGuideText: "ENTER / Z : \u6C7A\u5B9A"
   titleGuideFontSize: 18
   titleGuideColor: {r: 1, g: 1, b: 1, a: 0.55}
-  playerSelectHeading: PLAYER SELECT
-  playerSelectHeadingFontSize: 48
-  playerSelectHeadingColor: {r: 1, g: 0.9, b: 0.7, a: 1}
-  playerSelectSubheading: "\u5E7B\u60F3\u306E\u68EE\u3078\u8E0F\u307F\u5165\u308B\u8005\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044"
-  playerSelectSubheadingFontSize: 20
-  playerSelectSubheadingColor: {r: 0.9, g: 0.8, b: 0.78, a: 0.8}
+  titleMenuAnchor: {x: 0.79, y: 0.36}
+  titleMenuSpacing: 62
+  titleMenuSelectedColor: {r: 1, g: 1, b: 1, a: 1}
+  titleMenuUnselectedColor: {r: 0.82, g: 0.82, b: 0.88, a: 0.42}
+  titleMenuLockedColor: {r: 0.92, g: 0.08, b: 0.08, a: 0.7}
   player1Portrait: {fileID: 0}
   player2Portrait: {fileID: 0}
-  player1Label: PLAYER 1
   player1Name: "\u697D\u5712\u306E\u7D20\u6575\u306A\u7121\u8077"
-  player1SelectionText: "\u7121\u80771\u3092\u9078\u629E\u4E2D\u3000\u3000\u2190
-    \u2192 \u3067\u5909\u66F4"
-  player2Label: PLAYER 2
   player2Name: "\u666E\u901A\u306E\u72C2\u3044\u9CE5"
-  player2SelectionText: "\u72C2\u3044\u9CE5\u3092\u9078\u629E\u4E2D\u3000\u3000\u2190
-    \u2192 \u3067\u5909\u66F4"
-  player1CardAnchor: {x: 0.29, y: 0.43}
-  player2CardAnchor: {x: 0.68, y: 0.43}
-  playerCardSize: {x: 370, y: 360}
-  selectedCardScale: 1.04
-  selectedCardColor: {r: 0.62, g: 0.12, b: 0.09, a: 0.96}
-  unselectedCardColor: {r: 0.12, g: 0.06, b: 0.1, a: 0.82}
-  playerLabelColor: {r: 1, g: 0.55, b: 0.25, a: 0.9}
+  player1Description: "\u524D\u65B9\u96C6\u4E2D\u578B\u3002\u6271\u3044\u3084\u3059\u3044\u6A19\u6E96\u6027\u80FD\u306E\u30D7\u30EC\u30A4\u30E4\u30FC\u3067\u3059\u3002\n\u30B7\u30E7\u30C3\u30C8\u3068\u30DC\u30E0\u306E\u8AAC\u660E\u306F\u5F8C\u304B\u3089\u7DE8\u96C6\u3067\u304D\u307E\u3059\u3002"
+  player2Description: "\u5E83\u7BC4\u56F2\u578B\u3002\u79FB\u52D5\u3068\u653B\u6483\u7BC4\u56F2\u306B\u7279\u5FB4\u304C\u3042\u308B\u30D7\u30EC\u30A4\u30E4\u30FC\u3067\u3059\u3002\n\u30B7\u30E7\u30C3\u30C8\u3068\u30DC\u30E0\u306E\u8AAC\u660E\u306F\u5F8C\u304B\u3089\u7DE8\u96C6\u3067\u304D\u307E\u3059\u3002"
   playerNameColor: {r: 1, g: 0.92, b: 0.78, a: 1}
-  playerLabelFontSize: 18
   playerNameFontSize: 29
-  selectionGuideFontSize: 20
-  selectionGuideColor: {r: 1, g: 0.9, b: 0.75, a: 1}
-  confirmButtonText: "\u6C7A\u5B9A / START"
-  confirmButtonAnchor: {x: 0.68, y: 0.08}
-  backButtonText: "\u623B\u308B"
-  backButtonAnchor: {x: 0.29, y: 0.08}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

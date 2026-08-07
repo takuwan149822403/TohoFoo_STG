@@ -72,4 +72,20 @@ public class EnemyC : Enemy
         laser.Initialize(Vector2.down, laserSpeed, laserLifeTime);
         PlayEnemyLaserSound();
     }
+
+    public override bool SpawnStageEnemyLaser(
+        Vector3 spawnPosition,
+        Vector2 direction,
+        float speed,
+        float lifeTime)
+    {
+        if (laserBulletPrefab == null)
+        {
+            return false;
+        }
+
+        EnemyLaserBullet laser = Instantiate(laserBulletPrefab, spawnPosition, Quaternion.identity);
+        laser.Initialize(direction, speed, lifeTime);
+        return true;
+    }
 }

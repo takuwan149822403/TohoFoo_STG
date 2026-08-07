@@ -12,6 +12,7 @@ public class StageDebugPreviewWindow : EditorWindow
     private StageDebugRunTarget runTarget = StageDebugRunTarget.BossOnly;
     private ushort waveNumber = 1;
     private bool loopPreview;
+    private bool playBossDialogue = true;
     private Vector2 scrollPosition;
 
     [MenuItem("Tools/Stage Debug Preview")]
@@ -27,6 +28,7 @@ public class StageDebugPreviewWindow : EditorWindow
         runTarget = (StageDebugRunTarget)EditorGUILayout.EnumPopup("Run Target", runTarget);
         waveNumber = (ushort)Mathf.Max(1, EditorGUILayout.IntField("Wave Number", waveNumber));
         loopPreview = EditorGUILayout.Toggle("Loop Preview", loopPreview);
+        playBossDialogue = EditorGUILayout.Toggle("Play Boss Dialogue", playBossDialogue);
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Use Stage01 Asset"))
@@ -38,6 +40,12 @@ public class StageDebugPreviewWindow : EditorWindow
         if (GUILayout.Button("Use Stage02 Asset"))
         {
             stageAsset = AssetDatabase.LoadAssetAtPath<StageDefinitionAsset>("Assets/StageDefinitions/StageDefinition02.asset");
+            serializedStageAsset = null;
+        }
+
+        if (GUILayout.Button("Use Stage03 Asset"))
+        {
+            stageAsset = AssetDatabase.LoadAssetAtPath<StageDefinitionAsset>("Assets/StageDefinitions/StageDefinition03.asset");
             serializedStageAsset = null;
         }
 
@@ -114,7 +122,8 @@ public class StageDebugPreviewWindow : EditorWindow
         }
 
         Undo.RecordObject(gameManager, "Apply Stage Debug Preview");
-        gameManager.ConfigureDebugPreview(stageAsset, runTarget, waveNumber, loopPreview);
+        gameManager.ConfigureDebugPreview(stageAsset, runTarget, waveNumber, loopPreview, playBossDialogue);
+        ApplyDialogueCatalog(gameManager, stageAsset.Data.stageNumber);
         EditorUtility.SetDirty(gameManager);
 
         DebugStagePreviewController controller = FindAnyObjectByType<DebugStagePreviewController>();
@@ -131,6 +140,52 @@ public class StageDebugPreviewWindow : EditorWindow
         serializedController.ApplyModifiedProperties();
         EditorUtility.SetDirty(controller);
         EditorSceneManager.MarkSceneDirty(gameManager.gameObject.scene);
+    }
+
+    private static void ApplyDialogueCatalog(GameManager gameManager, ushort stageNumber)
+    {
+        string bossPortraitPath;
+        string finalBossPortraitPath = null;
+        string midBossDialoguePath;
+        string bossBeforeDialoguePath;
+        string bossAfterDialoguePath;
+        switch (stageNumber)
+        {
+            case 2:
+                bossPortraitPath = "Assets/Sprites/Dialog/BossB/boss_b_dialog_full.png";
+                midBossDialoguePath = "Assets/Dialogues/Stage02_A.asset";
+                bossBeforeDialoguePath = "Assets/Dialogues/Stage02_BossBefore.asset";
+                bossAfterDialoguePath = "Assets/Dialogues/Stage02_BossAfter.asset";
+                break;
+            case 3:
+                bossPortraitPath = "Assets/Sprites/Dialog/BossE/boss_e_dialog_neutral.png";
+                finalBossPortraitPath = "Assets/Sprites/Dialog/BossC/boss_c_dialog_neutral.png";
+                midBossDialoguePath = "Assets/Dialogues/Stage03_A.asset";
+                bossBeforeDialoguePath = "Assets/Dialogues/Stage03_BossBefore.asset";
+                bossAfterDialoguePath = "Assets/Dialogues/Stage03_BossAfter.asset";
+                break;
+            default:
+                bossPortraitPath = "Assets/Sprites/Dialog/BossA/boss_a_new_neutral.png";
+                midBossDialoguePath = "Assets/Dialogues/Stage01_A.asset";
+                bossBeforeDialoguePath = "Assets/Dialogues/Stage01_BossBefore.asset";
+                bossAfterDialoguePath = "Assets/Dialogues/Stage01_BossAfter.asset";
+                break;
+        }
+
+        SerializedObject serializedGameManager = new SerializedObject(gameManager);
+        serializedGameManager.FindProperty("bossADialoguePortrait").objectReferenceValue
+            = AssetDatabase.LoadAssetAtPath<Sprite>(bossPortraitPath);
+        serializedGameManager.FindProperty("finalBossDialoguePortrait").objectReferenceValue
+            = string.IsNullOrEmpty(finalBossPortraitPath)
+                ? null
+                : AssetDatabase.LoadAssetAtPath<Sprite>(finalBossPortraitPath);
+        serializedGameManager.FindProperty("bossAIntroDialogueAsset").objectReferenceValue
+            = AssetDatabase.LoadAssetAtPath<DialogueSequenceAsset>(midBossDialoguePath);
+        serializedGameManager.FindProperty("bossAFinalIntroDialogueAsset").objectReferenceValue
+            = AssetDatabase.LoadAssetAtPath<DialogueSequenceAsset>(bossBeforeDialoguePath);
+        serializedGameManager.FindProperty("bossADefeatDialogueAsset").objectReferenceValue
+            = AssetDatabase.LoadAssetAtPath<DialogueSequenceAsset>(bossAfterDialoguePath);
+        serializedGameManager.ApplyModifiedProperties();
     }
 
     private void SaveAcceptedSettings()

@@ -1,0 +1,403 @@
+fileFormatVersion: 2
+guid: 77a2ae62ee260b3148d0017030ff0dc3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3175191533244291907
+    second: Enemy_Bullet_Stone_0
+  - first:
+      213: -3658019514199110443
+    second: Enemy_Bullet_Stone_1
+  - first:
+      213: -7312659947266770818
+    second: Enemy_Bullet_Stone_2
+  - first:
+      213: 7990760604460578073
+    second: Enemy_Bullet_Stone_3
+  - first:
+      213: -7577337141352979967
+    second: Enemy_Bullet_Stone_4
+  - first:
+      213: -8701518603539746052
+    second: Enemy_Bullet_Stone_5
+  - first:
+      213: -2600881942496493620
+    second: Enemy_Bullet_Stone_6
+  - first:
+      213: 6587671039298743525
+    second: Enemy_Bullet_Stone_7
+  - first:
+      213: 8508829728067450609
+    second: Enemy_Bullet_Stone_8
+  - first:
+      213: -4825211511030666521
+    second: Enemy_Bullet_Stone_9
+  - first:
+      213: -2517676484340925933
+    second: Enemy_Bullet_Stone_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_0
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 1
+        width: 510
+        height: 1023
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db465279f147fe3d0800000000000000
+      internalID: -3175191533244291907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_1
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 187
+        width: 629
+        height: 837
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dc07b202aa1c3dc0800000000000000
+      internalID: -3658019514199110443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_2
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 999
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e78ffe7a586348a90800000000000000
+      internalID: -7312659947266770818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_3
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 609
+        width: 414
+        height: 295
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 915fe02de62e4ee60800000000000000
+      internalID: 7990760604460578073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_4
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 519
+        width: 108
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10228423404e7d690800000000000000
+      internalID: -7577337141352979967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_5
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 155
+        width: 354
+        height: 409
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf27f85ceeefd3780800000000000000
+      internalID: -8701518603539746052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_6
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 1
+        width: 416
+        height: 571
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccfb4c247afc7ebd0800000000000000
+      internalID: -2600881942496493620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_7
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 1
+        width: 531
+        height: 573
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eca78248eb1c6b50800000000000000
+      internalID: 6587671039298743525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_8
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 247
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f67eb35e8f651670800000000000000
+      internalID: 8508829728067450609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_9
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 71
+        width: 44
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ea24ee12b7690db0800000000000000
+      internalID: -4825211511030666521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Enemy_Bullet_Stone_10
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 71
+        width: 78
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31a3183a39a6f0dd0800000000000000
+      internalID: -2517676484340925933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Enemy_Bullet_Stone_0: -3175191533244291907
+      Enemy_Bullet_Stone_1: -3658019514199110443
+      Enemy_Bullet_Stone_10: -2517676484340925933
+      Enemy_Bullet_Stone_2: -7312659947266770818
+      Enemy_Bullet_Stone_3: 7990760604460578073
+      Enemy_Bullet_Stone_4: -7577337141352979967
+      Enemy_Bullet_Stone_5: -8701518603539746052
+      Enemy_Bullet_Stone_6: -2600881942496493620
+      Enemy_Bullet_Stone_7: 6587671039298743525
+      Enemy_Bullet_Stone_8: 8508829728067450609
+      Enemy_Bullet_Stone_9: -4825211511030666521
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

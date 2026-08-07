@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 public class Player : MonoBehaviour
 {
@@ -59,6 +61,7 @@ public class Player : MonoBehaviour
 
     // タッチ操作中かどうかを覚えて、タッチ開始時の処理を一度だけ行うために使います。
     private bool isTouchMoving;
+    private int movementTouchId = -1;
 
     // タッチ開始時の「指の位置」と「Playerの位置」の差です。これによりタッチ時のワープを防ぎます。
     private Vector3 touchOffset;
@@ -86,6 +89,7 @@ public class Player : MonoBehaviour
     private float invincibleEndTime;
     // GameManagerから渡される現在Powerです。ショットのWay数計算に使います。
     private float currentPower;
+    private PlayerGraze playerGraze;
 
     // Enemyの自機狙い弾が参照する座標です。HitBox未設定時はPlayer中心を返します。
     public Vector3 AimTargetPosition => hitBoxTransform != null ? hitBoxTransform.position : transform.position;
@@ -171,6 +175,10 @@ public class Player : MonoBehaviour
         }
 
         gameManager.AddBomb(1);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayBombItemSe();
+        }
     }
 
     public void CollectScoreItem(ScoreItem scoreItem)
@@ -181,6 +189,36 @@ public class Player : MonoBehaviour
         }
 
         gameManager.AddScore(scoreItem.ScoreValue);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayScoreItemSe();
+        }
+    }
+
+    public void AddGraze()
+    {
+        if (gameManager != null)
+        {
+            gameManager.AddGraze(1);
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayGrazeSe();
+        }
+    }
+
+    public void SetGrazeRangeMultiplier(float multiplier)
+    {
+        if (playerGraze == null)
+        {
+            playerGraze = GetComponentInChildren<PlayerGraze>(true);
+        }
+
+        if (playerGraze != null)
+        {
+            playerGraze.SetRangeMultiplier(multiplier);
+        }
     }
 
     private void Awake()
@@ -196,6 +234,8 @@ public class Player : MonoBehaviour
 
         // Prefab側で未設定でも、子オブジェクトのVisualから自動で探します。
         CacheSpriteAnimator();
+
+        playerGraze = GetComponentInChildren<PlayerGraze>(true);
     }
 
     private void Start()
@@ -341,6 +381,10 @@ public class Player : MonoBehaviour
         }
 
         isInvincible = false;
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayInvincibilityEndSe();
+        }
     }
 
     private void HandleShooting()
@@ -369,7 +413,7 @@ public class Player : MonoBehaviour
         bool keyboardPressed = keyboard != null && keyboard.aKey.isPressed;
         bool gamepadPressed = gamepad != null && gamepad.buttonSouth.isPressed;
 
-        return keyboardPressed || gamepadPressed;
+        return keyboardPressed || gamepadPressed || MobileTouchControls.ShootHeld;
     }
 
     private void HandleBomb()
@@ -395,7 +439,7 @@ public class Player : MonoBehaviour
         bool keyboardPressed = keyboard != null && keyboard.sKey.wasPressedThisFrame;
         bool gamepadPressed = gamepad != null && gamepad.buttonWest.wasPressedThisFrame;
 
-        return keyboardPressed || gamepadPressed;
+        return keyboardPressed || gamepadPressed || MobileTouchControls.ConsumeBombPressed();
     }
 
     private bool IsSlowModePressed()
@@ -406,7 +450,7 @@ public class Player : MonoBehaviour
         bool keyboardPressed = keyboard != null && keyboard.spaceKey.isPressed;
         bool gamepadPressed = gamepad != null && gamepad.leftShoulder.isPressed;
 
-        return keyboardPressed || gamepadPressed;
+        return keyboardPressed || gamepadPressed || MobileTouchControls.SlowHeld;
     }
 
     private void FirePowerBullets()
@@ -586,6 +630,7 @@ public class Player : MonoBehaviour
         nameText.characterSize = 0.32f;
         nameText.fontSize = 64;
         nameText.color = new Color(1f, 1f, 1f, 0f);
+        JapaneseFontReference.ApplyDisplayTo(nameText);
         MeshRenderer textRenderer = nameText.GetComponent<MeshRenderer>();
         textRenderer.sortingOrder = bomb.CutInSortingOrder + 1;
 
@@ -639,22 +684,32 @@ public class Player : MonoBehaviour
     {
         Touchscreen touchscreen = Touchscreen.current;
 
-        // タッチされていない間は、キーボード/ゲームパッド操作へ戻します。
-        if (touchscreen == null || !touchscreen.primaryTouch.press.isPressed)
+        if (!MobileTouchControls.IsEnabled || touchscreen == null)
         {
             isTouchMoving = false;
+            movementTouchId = -1;
             return false;
         }
 
-        // 画面上のタッチ位置を取得し、Playerが存在するワールド座標へ変換します。
-        Vector2 screenPosition = touchscreen.primaryTouch.position.ReadValue();
+        TouchControl movementTouch = FindMovementTouch(touchscreen);
+        if (movementTouch == null)
+        {
+            isTouchMoving = false;
+            movementTouchId = -1;
+            return false;
+        }
+
+        Vector2 screenPosition = movementTouch.position.ReadValue();
         Vector3 targetPosition = GetTouchWorldPosition(screenPosition);
-        UnityEngine.InputSystem.TouchPhase touchPhase = touchscreen.primaryTouch.phase.ReadValue();
+        UnityEngine.InputSystem.TouchPhase touchPhase = movementTouch.phase.ReadValue();
 
         // タッチ開始時のズレを覚えておくと、指の位置へ急にワープしません。
-        if (!isTouchMoving || touchPhase == UnityEngine.InputSystem.TouchPhase.Began)
+        if (!isTouchMoving
+            || movementTouchId != movementTouch.touchId.ReadValue()
+            || touchPhase == UnityEngine.InputSystem.TouchPhase.Began)
         {
             isTouchMoving = true;
+            movementTouchId = movementTouch.touchId.ReadValue();
             touchOffset = transform.position - targetPosition;
         }
 
@@ -663,6 +718,34 @@ public class Player : MonoBehaviour
         SetAnimationDirection(nextPosition - transform.position);
         transform.position = nextPosition;
         return true;
+    }
+
+    private TouchControl FindMovementTouch(Touchscreen touchscreen)
+    {
+        foreach (TouchControl touch in touchscreen.touches)
+        {
+            if (!touch.press.isPressed)
+            {
+                continue;
+            }
+
+            int touchId = touch.touchId.ReadValue();
+            if (touchId == movementTouchId)
+            {
+                return touch;
+            }
+
+            Vector2 screenPosition = touch.position.ReadValue();
+            bool isInMovementArea = screenPosition.x <= Screen.width * 0.72f;
+            bool isOverUi = EventSystem.current != null
+                && EventSystem.current.IsPointerOverGameObject(touchId);
+            if (movementTouchId < 0 && isInMovementArea && !isOverUi)
+            {
+                return touch;
+            }
+        }
+
+        return null;
     }
 
     private Vector3 GetTouchWorldPosition(Vector2 screenPosition)

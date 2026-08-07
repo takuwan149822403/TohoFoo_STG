@@ -2,6 +2,27 @@ using UnityEngine;
 
 public class BossA : Enemy
 {
+    private enum Stage3LaserPalette
+    {
+        Violet,
+        Rekka,
+        Radar,
+        Chemistry,
+        Spark
+    }
+
+    private const int EagleCurveSampleCount = 64;
+    private const int PhaseTransitionFrames = 120;
+    // 正五角形の左下→右上→左上→右下→中央上を交互に落とし、左右の切り返しを作ります。
+    private static readonly int[] EagleDropFormationOrder = { 2, 4, 1, 3, 0 };
+    // 等間隔にはせず、短・長・短・長のリズムで発進させます（ID12の基本待機時間へ加算）。
+    private static readonly float[] EagleDropDelayOffsets = { 0f, 0.38f, 0.95f, 1.29f, 1.9f };
+
+    // BossAの名前です。UI表示時の参照ように設定。
+    [SerializeField] private string bossName = "BossA";
+
+    public string BossName => bossName;
+
     protected override bool DestroyImmediatelyOnDefeat => usesFinalBossDefinition;
     [Header("Movement")]
     // BossをPlayerArea上端から少し下げて配置するための余白です。
@@ -34,6 +55,13 @@ public class BossA : Enemy
     [SerializeField] private EnemyBullet largeBulletPrefab;
     // 第3フェーズで使うレーザー弾プレハブです。
     [SerializeField] private EnemyLaserBullet laserBulletPrefab;
+    // ID12の左右を区切る、固定軌道の太いへにょりレーザーです。
+    [SerializeField] private CurvedEnemyLaser curvedLaserPrefab;
+    // Stage3中ボス「パイルドストーン」の設置物です。弾源としてのみ使い、石自体は自機へ突進しません。
+    [SerializeField] private EnemyBullet stoneBulletPrefab;
+    // Stage3 BossCの索敵蝙蝠端末です。BossC以外のPrefabでは未設定のままで構いません。
+    [SerializeField] private Stage3BatFamiliar scoutingFamiliarPrefab;
+    [SerializeField, Range(2, 6)] private int scoutingFamiliarCount = 4;
     // レーザー弾の速度と寿命です。
     [SerializeField] private float laserSpeed = 4.5f;
     [SerializeField] private float laserLifeTime = 4f;
@@ -59,6 +87,8 @@ public class BossA : Enemy
     // 右下のスペル名表示です。HD比率でも情報欄からはみ出さない大きさにします。
     [SerializeField, Range(0.02f, 0.08f)] private float spellStatusNameCharacterSize = 0.05f;
     [SerializeField, Range(0.2f, 0.5f)] private float spellStatusNameMaxWidthRatio = 0.36f;
+    // 右上HUD直下へ縦並びに収めるための高さです。
+    [SerializeField] private float spellStatusYOffset = 0.05f;
 
     // 移動、射撃タイマー、登場演出の現在状態です。
     private Vector3 moveTargetPosition;
@@ -82,14 +112,38 @@ public class BossA : Enemy
     private MidBossBulletPatternDefinition activeSpellCardPattern;
     private float nextStagePatternFireTime;
     private float nextStageLaserTime;
+    private CurvedEnemyLaser leftEagleBoundaryLaser;
+    private CurvedEnemyLaser rightEagleBoundaryLaser;
     private float externalRotatingAngle;
     private float spellCardEndTime;
+    private int lastSpellTimerWarningSecond = -1;
     private int spellStartHitCount;
     private int spellStartBombUseCount;
     private TextMesh spellTimerText;
     private TextMesh spellNameText;
     private GameObject spellStatusRoot;
     private Coroutine activeBulletPatternCoroutine;
+    private Coroutine stage3RadarAimedShotCoroutine;
+    private Coroutine stage3FrontSparkCoroutine;
+    private int activeBulletDesignPatternId = -1;
+    private EnemyBullet activePrimaryBulletPrefab;
+    private EnemyBullet activeSecondaryBulletPrefab;
+    private EnemyBullet activeLargeBulletPrefab;
+    private readonly System.Collections.Generic.List<EnemyBullet> stage3StoneSources =
+        new System.Collections.Generic.List<EnemyBullet>();
+    private readonly System.Collections.Generic.List<Stage3BatFamiliar> stage3Familiars =
+        new System.Collections.Generic.List<Stage3BatFamiliar>();
+    private int configuredBossId;
+    private int stage3VolleyIndex;
+    private int stage3RadarWaveIndex;
+    private int stage3WinderShotIndex;
+    private float nextStage3DifficultyPressureTime;
+    private float nextStage3FrontSparkTime;
+    private bool stage3PatternMovementOverride;
+    private bool stage3FrontSparkMovementLock;
+    private bool isPhaseTransitionActive;
+    private Coroutine phaseTransitionRoutine;
+    private bool hasStartedDefeat;
 
     public bool IsIntroPlaying => isIntroPlaying;
     public bool IsSpellCardActive => activeSpellCardPattern != null;
@@ -142,6 +196,12 @@ public class BossA : Enemy
             return;
         }
 
+        if (isPhaseTransitionActive)
+        {
+            SetAnimationDirection(Vector2.zero);
+            return;
+        }
+
         base.Update();
         if (stageMidBossDefinition != null && stageMidBossDefinition.bulletPatterns != null && stageMidBossDefinition.bulletPatterns.Count > 0)
         {
@@ -162,6 +222,7 @@ public class BossA : Enemy
         if (midBossDefinition != null)
         {
             SetHealthFromStage(midBossDefinition.hp);
+            ConfigureStage3BossIdentity(midBossDefinition.bossId);
         }
     }
 
@@ -174,6 +235,7 @@ public class BossA : Enemy
         if (bossDefinition != null)
         {
             SetHealthFromStage(bossDefinition.hp);
+            ConfigureStage3BossIdentity(bossDefinition.bossId);
         }
     }
 
@@ -191,10 +253,91 @@ public class BossA : Enemy
         }
     }
 
+    public void ConfigureBossBulletDesign(
+        int patternId,
+        ushort primaryPrefabId,
+        ushort secondaryPrefabId,
+        ushort largePrefabId = 0)
+    {
+        if (activeBulletDesignPatternId == patternId)
+        {
+            return;
+        }
+
+        activeBulletDesignPatternId = patternId;
+        activePrimaryBulletPrefab = GameManager != null
+            ? GameManager.ResolveEnemyBulletPrefab(primaryPrefabId)
+            : null;
+        activeSecondaryBulletPrefab = GameManager != null
+            ? GameManager.ResolveEnemyBulletPrefab(secondaryPrefabId)
+            : null;
+        activeLargeBulletPrefab = GameManager != null
+            ? GameManager.ResolveEnemyBulletPrefab(largePrefabId)
+            : null;
+    }
+
+    private void ConfigureStage3BossIdentity(int bossId)
+    {
+        configuredBossId = bossId;
+        if (configuredBossId != 3)
+        {
+            return;
+        }
+
+        EnsureScoutingFamiliars();
+    }
+
+    private void EnsureScoutingFamiliars()
+    {
+        stage3Familiars.RemoveAll(familiar => familiar == null);
+        if (scoutingFamiliarPrefab == null || stage3Familiars.Count > 0)
+        {
+            return;
+        }
+
+        int familiarCount = Mathf.Clamp(scoutingFamiliarCount, 2, 6);
+        for (int i = 0; i < familiarCount; i++)
+        {
+            Stage3BatFamiliar familiar = Instantiate(scoutingFamiliarPrefab, transform);
+            familiar.name = $"ScoutingBatTerminal_{i + 1}";
+            familiar.Configure(this, i, familiarCount);
+            stage3Familiars.Add(familiar);
+        }
+    }
+
+    private System.Collections.Generic.List<Vector3> GetStage3FamiliarShotOrigins(float deploySeconds)
+    {
+        EnsureScoutingFamiliars();
+        System.Collections.Generic.List<Vector3> origins = new System.Collections.Generic.List<Vector3>();
+        foreach (Stage3BatFamiliar familiar in stage3Familiars)
+        {
+            if (familiar == null)
+            {
+                continue;
+            }
+
+            familiar.Deploy(deploySeconds);
+            origins.Add(familiar.ShotOrigin);
+        }
+
+        if (origins.Count == 0)
+        {
+            origins.Add(transform.position);
+        }
+
+        return origins;
+    }
+
     protected override void MoveEnemy()
     {
         if (PlayerAreaCollider == null)
         {
+            return;
+        }
+
+        if (stage3PatternMovementOverride || stage3FrontSparkMovementLock)
+        {
+            SetAnimationDirection(Vector2.zero);
             return;
         }
 
@@ -341,8 +484,8 @@ public class BossA : Enemy
         for (int i = 0; i < phaseTwoSpiralPairCount; i++)
         {
             float angle = rotatingAngle + i * (360f / phaseTwoSpiralPairCount);
-            SpawnEnemyBullet(transform.position, AngleToDirection(angle), smallBulletSpeed + 0.8f, smallBulletLifeTime);
-            SpawnEnemyBullet(transform.position, AngleToDirection(angle + 180f), smallBulletSpeed + 0.8f, smallBulletLifeTime);
+            SpawnBossBullet(transform.position, AngleToDirection(angle), smallBulletSpeed + 0.8f, smallBulletLifeTime, false);
+            SpawnBossBullet(transform.position, AngleToDirection(angle + 180f), smallBulletSpeed + 0.8f, smallBulletLifeTime, true);
         }
 
         rotatingAngle += 18f;
@@ -377,7 +520,7 @@ public class BossA : Enemy
         for (int i = 0; i < wayCount; i++)
         {
             Vector2 direction = AngleToDirection(angleOffset + angleStep * i);
-            SpawnEnemyBullet(transform.position, direction, speed, smallBulletLifeTime);
+            SpawnBossBullet(transform.position, direction, speed, smallBulletLifeTime, i % 2 != 0);
         }
     }
 
@@ -395,7 +538,7 @@ public class BossA : Enemy
 
         for (int i = 0; i < wayCount; i++)
         {
-            SpawnEnemyBullet(transform.position, AngleToDirection(startAngle + angleStep * i), speed, smallBulletLifeTime);
+            SpawnBossBullet(transform.position, AngleToDirection(startAngle + angleStep * i), speed, smallBulletLifeTime, i % 2 != 0);
         }
     }
 
@@ -471,12 +614,13 @@ public class BossA : Enemy
         if (nextPattern != activeStagePattern)
         {
             bool isChangingFromPreviousPattern = activeStagePattern != null;
-            EndActiveSpellCard(completedByTimeout: false);
-
             if (isChangingFromPreviousPattern)
             {
-                ClearPreviousBulletPattern();
+                BeginPhaseTransition();
+                return;
             }
+
+            EndActiveSpellCard(completedByTimeout: false);
 
             activeStagePattern = nextPattern;
             nextStagePatternFireTime = Time.time + 0.25f;
@@ -504,9 +648,19 @@ public class BossA : Enemy
     {
         activeSpellCardPattern = spellPattern;
         spellCardEndTime = Time.time + Mathf.Max(1f, spellPattern.spellTimeLimitSeconds);
+        lastSpellTimerWarningSecond = -1;
         spellStartHitCount = GameManager != null ? GameManager.PlayerEnemyBulletHitCount : 0;
         spellStartBombUseCount = GameManager != null ? GameManager.BombUseCount : 0;
+        if (GameManager != null)
+        {
+            GameManager.SetSpellCardBackgroundActive(true);
+        }
+
         CreateSpellCardTimer(spellPattern);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySpellStartSe();
+        }
         StartCoroutine(PlaySpellCardCutIn(spellPattern));
     }
 
@@ -518,9 +672,21 @@ public class BossA : Enemy
         }
 
         float remainingSeconds = Mathf.Max(0f, spellCardEndTime - Time.time);
+        int displayedSeconds = Mathf.CeilToInt(remainingSeconds);
         if (spellTimerText != null)
         {
-            spellTimerText.text = Mathf.CeilToInt(remainingSeconds).ToString("00");
+            spellTimerText.text = displayedSeconds.ToString("00");
+        }
+
+        if (displayedSeconds > 0
+            && displayedSeconds <= 5
+            && displayedSeconds != lastSpellTimerWarningSecond)
+        {
+            lastSpellTimerWarningSecond = displayedSeconds;
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySpellTimerWarningSe();
+            }
         }
 
         if (remainingSeconds > 0f)
@@ -544,8 +710,32 @@ public class BossA : Enemy
             && GameManager.PlayerEnemyBulletHitCount == spellStartHitCount
             && GameManager.BombUseCount == spellStartBombUseCount;
 
+        if (AudioManager.Instance != null)
+        {
+            if (awardBonus)
+            {
+                AudioManager.Instance.PlaySpellCaptureSe();
+            }
+            else
+            {
+                AudioManager.Instance.PlaySpellFailSe();
+            }
+        }
+
+        if (GameManager != null)
+        {
+            GameManager.ShowGameplayNotification(
+                awardBonus
+                    ? GameplayNotificationKind.SpellCardCaptured
+                    : GameplayNotificationKind.SpellCardFailed);
+        }
+
         DestroySpellCardTimer();
         activeSpellCardPattern = null;
+        if (GameManager != null)
+        {
+            GameManager.SetSpellCardBackgroundActive(false);
+        }
 
         if (completedByTimeout)
         {
@@ -585,11 +775,12 @@ public class BossA : Enemy
         spellNameText.transform.SetParent(root.transform, false);
         spellNameText.transform.localPosition = new Vector3(0f, 0.16f, 0f);
         spellNameText.text = spellPattern.spellCardName;
-        spellNameText.anchor = TextAnchor.MiddleCenter;
-        spellNameText.alignment = TextAlignment.Center;
+        spellNameText.anchor = TextAnchor.MiddleLeft;
+        spellNameText.alignment = TextAlignment.Left;
         spellNameText.characterSize = spellStatusNameCharacterSize;
         spellNameText.fontSize = 64;
-        spellNameText.color = new Color(0.82f, 0.95f, 1f, 0.92f);
+        spellNameText.color = new Color(0.86f, 0.87f, 0.88f, 0.84f);
+        JapaneseFontReference.ApplyDisplayTo(spellNameText);
         spellNameText.GetComponent<MeshRenderer>().sortingOrder = spellPattern.spellCutInSortingOrder + 2;
 
         if (PlayerAreaCollider != null)
@@ -602,11 +793,12 @@ public class BossA : Enemy
         spellTimerText = new GameObject("SpellCardTimer").AddComponent<TextMesh>();
         spellTimerText.transform.SetParent(root.transform, false);
         spellTimerText.transform.localPosition = new Vector3(0f, -0.28f, 0f);
-        spellTimerText.anchor = TextAnchor.MiddleCenter;
-        spellTimerText.alignment = TextAlignment.Center;
+        spellTimerText.anchor = TextAnchor.MiddleLeft;
+        spellTimerText.alignment = TextAlignment.Left;
         spellTimerText.characterSize = 0.06f;
         spellTimerText.fontSize = 72;
-        spellTimerText.color = new Color(1f, 1f, 1f, 0.88f);
+        spellTimerText.color = new Color(0.94f, 0.91f, 0.86f, 0.86f);
+        JapaneseFontReference.ApplyTo(spellTimerText);
         spellTimerText.GetComponent<MeshRenderer>().sortingOrder = spellPattern.spellCutInSortingOrder + 2;
     }
 
@@ -655,7 +847,7 @@ public class BossA : Enemy
         }
 
         Bounds bounds = PlayerAreaCollider.bounds;
-        return new Vector3(bounds.max.x + 1.62f, bounds.min.y + bounds.size.y * 0.21f, -0.5f);
+        return new Vector3(bounds.max.x + 0.28f, bounds.center.y + spellStatusYOffset, -0.5f);
     }
 
     private System.Collections.IEnumerator PlaySpellCardCutIn(MidBossBulletPatternDefinition spellPattern)
@@ -679,6 +871,7 @@ public class BossA : Enemy
         nameText.characterSize = 0.2f;
         nameText.fontSize = 64;
         nameText.color = new Color(1f, 1f, 1f, 0f);
+        JapaneseFontReference.ApplyDisplayTo(nameText);
         nameText.GetComponent<MeshRenderer>().sortingOrder = spellPattern.spellCutInSortingOrder + 1;
 
         float targetHeight = areaBounds.size.y * 0.72f;
@@ -792,22 +985,151 @@ public class BossA : Enemy
 
     public void FireBossRotatingRing(int wayCount, float angleOffset, float speed)
     {
+        wayCount = GameDifficultyRuntime.AdjustBossWayCount(wayCount);
         FireRotatingRing(wayCount, angleOffset + externalRotatingAngle, speed);
         externalRotatingAngle += 11f;
     }
 
     public void FireBossAimedFan(int wayCount, float angleStep, float speed)
     {
+        wayCount = GameDifficultyRuntime.AdjustBossWayCount(wayCount);
         FireAimedFan(wayCount, angleStep, speed);
+    }
+
+    public void FireBossDifficultyAddition(int methodId, int additionalBulletCount)
+    {
+        switch (methodId)
+        {
+            // Stage3 BossCはパターン内部で難易度を調整します。特にID21へ
+            // 高速自機狙いを足すと回避不能になるため、専用の低速障害弾へ振り分けます。
+            case 15:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+                return;
+            case 21:
+                FireBossPathogenDifficultyPressure(additionalBulletCount);
+                return;
+            default:
+                FireBossDifficultyExtraAimedFan(additionalBulletCount);
+                return;
+        }
+    }
+
+    // Stage3 / BossC共通の正面制圧レーザーです。Normal以上だけで使用し、
+    // 細い予告線を十分に見せてからBoss正面のYマイナス方向を太い光線で塞ぎます。
+    public void TryFireBossCFrontRestrictionSpark(int methodId)
+    {
+        if (configuredBossId != 3
+            || (methodId != 15 && methodId != 17)
+            || !GameDifficultyRuntime.IsNormalOrHigher
+            || PlayerAreaCollider == null
+            || stage3FrontSparkCoroutine != null
+            || Time.time < nextStage3FrontSparkTime)
+        {
+            return;
+        }
+
+        float width;
+        float warningSeconds;
+        float activeSeconds;
+        float repeatSeconds;
+        float shakeAmplitude;
+        switch (GameDifficultyRuntime.SelectedDifficulty)
+        {
+            case GameDifficultyLevel.Hard:
+                width = 2.45f;
+                warningSeconds = 1.16f;
+                activeSeconds = 0.86f;
+                repeatSeconds = 5.8f;
+                shakeAmplitude = 0.16f;
+                break;
+            case GameDifficultyLevel.Lunatic:
+                width = 2.75f;
+                warningSeconds = 0.94f;
+                activeSeconds = 0.96f;
+                repeatSeconds = 5f;
+                shakeAmplitude = 0.19f;
+                break;
+            default:
+                width = 2.15f;
+                warningSeconds = 1.4f;
+                activeSeconds = 0.78f;
+                repeatSeconds = 6.8f;
+                shakeAmplitude = 0.13f;
+                break;
+        }
+
+        nextStage3FrontSparkTime = Time.time + repeatSeconds;
+        stage3FrontSparkCoroutine = StartCoroutine(
+            FireBossCFrontRestrictionSparkRoutine(width, warningSeconds, activeSeconds, shakeAmplitude));
+    }
+
+    private System.Collections.IEnumerator FireBossCFrontRestrictionSparkRoutine(
+        float width,
+        float warningSeconds,
+        float activeSeconds,
+        float shakeAmplitude)
+    {
+        stage3FrontSparkMovementLock = true;
+        SetAnimationDirection(Vector2.down);
+
+        Bounds bounds = PlayerAreaCollider.bounds;
+        float beamX = transform.position.x;
+        float beamStartY = Mathf.Min(transform.position.y - 0.04f, bounds.max.y - 0.04f);
+        Stage3LaserHazard sparkLaser = CreateStage3Laser(
+            "BossCFrontRestrictionSpark",
+            new[]
+            {
+                new Vector2(beamX, beamStartY),
+                new Vector2(beamX, bounds.min.y - 0.65f)
+            },
+            width,
+            warningSeconds,
+            activeSeconds,
+            Vector2.zero,
+            Stage3LaserPalette.Spark);
+        if (sparkLaser != null)
+        {
+            // 汎用レーザーの棒状表現ではなく、弾源から急拡大する紫色の極太光柱へ切り替えます。
+            // Normalでは発射直後にPlayArea幅の約51%まで膨らみ、その後は円柱状を保ちます。
+            sparkLaser.ConfigureMasterSparkStyle(0.12f, 3.45f, 3.75f);
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayBossCFrontSparkChargeSe();
+        }
+
+        yield return new WaitForSeconds(warningSeconds);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayBossCFrontSparkFireSe();
+        }
+
+        CameraShakeController.Shake(Camera.main, activeSeconds, shakeAmplitude, 31f);
+
+        yield return new WaitForSeconds(activeSeconds);
+        stage3FrontSparkMovementLock = false;
+        PickNextMoveTarget();
+        stage3FrontSparkCoroutine = null;
+    }
+
+    private void FireBossDifficultyExtraAimedFan(int additionalBulletCount)
+    {
+        int wayCount = Mathf.Max(1, additionalBulletCount);
+        FireAimedFan(wayCount, 10f, 4.2f);
     }
 
     public void FireBossSpiralPair(int pairCount, float speed)
     {
+        pairCount = Mathf.Max(1, pairCount + GameDifficultyRuntime.BossWayCountBonus / 2);
         for (int i = 0; i < pairCount; i++)
         {
             float angle = externalRotatingAngle + i * (360f / pairCount);
-            SpawnEnemyBullet(transform.position, AngleToDirection(angle), speed, smallBulletLifeTime);
-            SpawnEnemyBullet(transform.position, AngleToDirection(angle + 180f), speed, smallBulletLifeTime);
+            SpawnBossBullet(transform.position, AngleToDirection(angle), speed, smallBulletLifeTime, false);
+            SpawnBossBullet(transform.position, AngleToDirection(angle + 180f), speed, smallBulletLifeTime, true);
         }
 
         externalRotatingAngle += 18f;
@@ -857,6 +1179,7 @@ public class BossA : Enemy
             StopCoroutine(activeBulletPatternCoroutine);
         }
 
+        wayCount = GameDifficultyRuntime.AdjustBossWayCount(wayCount);
         activeBulletPatternCoroutine = StartCoroutine(FireOddWayWallBurstRoutine(Mathf.Max(3, wayCount | 1), Mathf.Max(1, burstCount), angleStep, speed, burstSpacingSeconds));
     }
 
@@ -885,7 +1208,7 @@ public class BossA : Enemy
         }
     }
 
-    public void FireBossCornerCrossEvenWay(int wayCount, float spreadAngle, float speed, float centerYOffset, float phaseSwing)
+    public void FireBossCornerCrossEvenWay(int wayCount, float spreadAngle, float speed, float centerYOffset)
     {
         if (PlayerAreaCollider == null)
         {
@@ -893,15 +1216,16 @@ public class BossA : Enemy
         }
 
         Bounds bounds = PlayerAreaCollider.bounds;
+        wayCount = GameDifficultyRuntime.AdjustBossWayCount(wayCount);
         int evenWayCount = Mathf.Max(2, wayCount + (wayCount % 2));
         Vector3 leftCorner = new Vector3(bounds.min.x + 0.18f, bounds.max.y - 0.18f, 0f);
         Vector3 rightCorner = new Vector3(bounds.max.x - 0.18f, bounds.max.y - 0.18f, 0f);
         Vector3 crossPoint = new Vector3(bounds.center.x, bounds.center.y + centerYOffset, 0f);
-        float swing = Mathf.Sin(externalRotatingAngle * Mathf.Deg2Rad) * phaseSwing;
 
-        FireEvenWayFromPoint(leftCorner, crossPoint, evenWayCount, spreadAngle, speed, swing);
-        FireEvenWayFromPoint(rightCorner, crossPoint, evenWayCount, spreadAngle, speed, -swing);
-        externalRotatingAngle += 17f;
+        // ミシャグジさま風に、左右対称の薄い交差網を毎波同じ軌道へ通します。
+        // 交差後に生まれた隙間が次の波でも再現されるため、観察と反復で安定して避けられます。
+        FireEvenWayFromPoint(leftCorner, crossPoint, evenWayCount, spreadAngle, speed, 0f, false);
+        FireEvenWayFromPoint(rightCorner, crossPoint, evenWayCount, spreadAngle, speed, 0f, true);
     }
 
     public void TryFireBossDiagonalLaserVolley(float interval, int count, float speed)
@@ -931,7 +1255,16 @@ public class BossA : Enemy
 
     public void FireBossTransformingHawks(int count, float smallSpeed, float pauseSeconds, float largeSpeed)
     {
-        if (PlayerAreaCollider == null || smallBulletPrefab == null || largeBulletPrefab == null)
+        EnemyBullet designedSmallPrefab = activePrimaryBulletPrefab != null ? activePrimaryBulletPrefab : smallBulletPrefab;
+        EnemyBullet designedLargePrefab = largeBulletPrefab;
+        SpriteRenderer largeVisualSourceRenderer = activeLargeBulletPrefab != null
+            ? activeLargeBulletPrefab.GetComponentInChildren<SpriteRenderer>()
+            : null;
+        Sprite designedLargeVisual = largeVisualSourceRenderer != null
+            ? largeVisualSourceRenderer.sprite
+            : null;
+        EnemyBullet designedBurstPrefab = activeSecondaryBulletPrefab != null ? activeSecondaryBulletPrefab : designedSmallPrefab;
+        if (PlayerAreaCollider == null || designedSmallPrefab == null || designedLargePrefab == null)
         {
             return;
         }
@@ -947,14 +1280,22 @@ public class BossA : Enemy
             float travelSeconds = smallDirection.magnitude / Mathf.Max(0.1f, smallSpeed);
             float largeAngle = Mathf.Lerp(225f, 315f, rate);
 
-            EnemyBullet smallBullet = Instantiate(smallBulletPrefab, spawnPosition, Quaternion.identity);
+            EnemyBullet smallBullet = Instantiate(designedSmallPrefab, spawnPosition, Quaternion.identity);
             smallBullet.Initialize(smallDirection.normalized, smallSpeed, travelSeconds + pauseSeconds + 2f);
             TransformingEnemyBullet transformingBullet = smallBullet.gameObject.AddComponent<TransformingEnemyBullet>();
-            transformingBullet.Configure(smallBullet, largeBulletPrefab, travelSeconds, pauseSeconds, AngleToDirection(largeAngle), largeSpeed, 5.5f);
+            transformingBullet.Configure(
+                smallBullet,
+                designedLargePrefab,
+                travelSeconds,
+                pauseSeconds,
+                AngleToDirection(largeAngle),
+                largeSpeed,
+                5.5f,
+                designedLargeVisual);
             if (i == bulletCount / 2)
             {
                 // 小弾が大弾へ変化する瞬間に、中央から低速10Way小弾を同期発射します。
-                transformingBullet.ConfigureRadialBurst(smallBulletPrefab, 10, 2.4f, 5.5f);
+                transformingBullet.ConfigureRadialBurst(designedBurstPrefab, 10, 2.4f, 5.5f);
             }
         }
     }
@@ -968,40 +1309,874 @@ public class BossA : Enemy
 
         Bounds bounds = PlayerAreaCollider.bounds;
         int pointCount = Mathf.Max(5, pointsPerWing);
-        float centerY = bounds.max.y - 0.65f;
-        float centerWingWidth = Mathf.Min(1.15f, bounds.extents.x * 0.32f);
-        FireEagleShape(bounds.center.x, centerY, pointCount, centerWingWidth, rushSpeed, placementDelay);
+        float formationRadius = Mathf.Min(2.1f, Mathf.Min(bounds.extents.x * 0.56f, bounds.size.y * 0.27f));
+        float formationCenterY = bounds.max.y - formationRadius - 0.3f;
+        float wingHalfWidth = Mathf.Min(0.52f, bounds.extents.x * 0.13f);
+        EnsureEagleBoundaryLasers(bounds);
 
-        // 正面の大きな鳥に加え、左右上端へ小さな随伴鳥を配置します。
-        int sidePointCount = Mathf.Max(5, pointCount - 2);
-        float sideWingWidth = centerWingWidth * 0.48f;
-        float sideOffset = Mathf.Min(bounds.extents.x * 0.78f, 2.7f);
-        FireEagleShape(bounds.center.x - sideOffset, centerY + 0.55f, sidePointCount, sideWingWidth, rushSpeed, placementDelay);
-        FireEagleShape(bounds.center.x + sideOffset, centerY + 0.55f, sidePointCount, sideWingWidth, rushSpeed, placementDelay);
+        // 5羽は規則的な正五角形として同時に見せ、団体単位の発進時刻だけをずらします。
+        // 左右交互の順番と不均等な時間差により、Playerはジグザグに切り返して回避できます。
+        for (int dropIndex = 0; dropIndex < EagleDropFormationOrder.Length; dropIndex++)
+        {
+            int formationIndex = EagleDropFormationOrder[dropIndex];
+            float angle = 90f + formationIndex * (360f / EagleDropFormationOrder.Length);
+            Vector2 offset = AngleToDirection(angle) * formationRadius;
+            float groupPlacementDelay = placementDelay + EagleDropDelayOffsets[dropIndex];
+            FireEagleShape(
+                bounds.center.x + offset.x,
+                formationCenterY + offset.y,
+                pointCount,
+                wingHalfWidth,
+                rushSpeed,
+                groupPlacementDelay);
+        }
+    }
+
+    private void EnsureEagleBoundaryLasers(Bounds bounds)
+    {
+        if (curvedLaserPrefab == null)
+        {
+            return;
+        }
+
+        float boundaryOffset = Mathf.Min(3.25f, Mathf.Max(0.8f, bounds.extents.x - 0.45f));
+        float spawnY = bounds.max.y + 0.4f;
+        float laserLength = bounds.size.y + 0.8f;
+        bool spawnedLaser = false;
+
+        if (leftEagleBoundaryLaser == null)
+        {
+            Vector3 leftPosition = new Vector3(bounds.center.x - boundaryOffset, spawnY, 0f);
+            leftEagleBoundaryLaser = Instantiate(curvedLaserPrefab, leftPosition, Quaternion.identity);
+            leftEagleBoundaryLaser.InitializeVerticalBoundary(laserLength, 0.32f, 1.15f, 0.35f, 0.7f);
+            spawnedLaser = true;
+        }
+
+        if (rightEagleBoundaryLaser == null)
+        {
+            Vector3 rightPosition = new Vector3(bounds.center.x + boundaryOffset, spawnY, 0f);
+            rightEagleBoundaryLaser = Instantiate(curvedLaserPrefab, rightPosition, Quaternion.identity);
+            // 振幅を反転し、中央回廊の左右を鏡映対称にします。
+            rightEagleBoundaryLaser.InitializeVerticalBoundary(laserLength, -0.32f, 1.15f, 0.35f, 0.7f);
+            spawnedLaser = true;
+        }
+
+        if (spawnedLaser)
+        {
+            PlayEnemyLaserSound();
+        }
     }
 
     private void FireEagleShape(float formationCenterX, float centerY, int pointCount, float wingHalfWidth, float rushSpeed, float placementDelay)
     {
-        for (int wing = 0; wing < 2; wing++)
+        int bulletCount = Mathf.Max(9, pointCount * 2 - 1);
+        float halfWidth = wingHalfWidth * 1.82f;
+        float wingDrop = wingHalfWidth * 0.63f;
+        Vector2[] curveSamples = new Vector2[EagleCurveSampleCount + 1];
+        float[] cumulativeLengths = new float[EagleCurveSampleCount + 1];
+
+        // 滑らかなM字曲線を細かく測り、その弧長を等分します。
+        // X座標の単純な等分と違い、翼の傾斜部分でも弾同士の距離が詰まりません。
+        for (int sampleIndex = 0; sampleIndex <= EagleCurveSampleCount; sampleIndex++)
         {
-            float wingCenterX = formationCenterX + (wing == 0 ? -wingHalfWidth * 0.82f : wingHalfWidth * 0.82f);
-            for (int i = 0; i < pointCount; i++)
+            float rate = sampleIndex / (float)EagleCurveSampleCount;
+            float x = Mathf.Lerp(-halfWidth, halfWidth, rate);
+            float y = -wingDrop * (Mathf.Cos(rate * Mathf.PI * 4f) + 1f) * 0.5f;
+            curveSamples[sampleIndex] = new Vector2(x, y);
+
+            if (sampleIndex > 0)
             {
-                float t = pointCount <= 1 ? 0f : Mathf.Lerp(-1f, 1f, i / (float)(pointCount - 1));
-                float x = wingCenterX + t * wingHalfWidth;
-                // 2つの弧を並べ、全体でm字／双翼に見える隊列にします。
-                float y = centerY - Mathf.Abs(t) * 0.72f;
-                EnemyBullet bullet = SpawnEnemyBullet(new Vector3(x, y, 0f), Vector2.down, 0f, 9f);
-                if (bullet != null)
-                {
-                    // 鳥型を一度見せてから、隊列を保ったまま一気に突入させます。
-                    bullet.InitializeDelayed(Vector2.down, rushSpeed, 8f, placementDelay);
-                }
+                cumulativeLengths[sampleIndex] = cumulativeLengths[sampleIndex - 1]
+                    + Vector2.Distance(curveSamples[sampleIndex - 1], curveSamples[sampleIndex]);
+            }
+        }
+
+        float totalLength = cumulativeLengths[EagleCurveSampleCount];
+        int curveIndex = 1;
+        for (int i = 0; i < bulletCount; i++)
+        {
+            float targetLength = totalLength * i / (bulletCount - 1f);
+            while (curveIndex < EagleCurveSampleCount && cumulativeLengths[curveIndex] < targetLength)
+            {
+                curveIndex++;
+            }
+
+            float segmentStartLength = cumulativeLengths[curveIndex - 1];
+            float segmentLength = cumulativeLengths[curveIndex] - segmentStartLength;
+            float segmentRate = segmentLength > Mathf.Epsilon
+                ? (targetLength - segmentStartLength) / segmentLength
+                : 0f;
+            Vector2 localPosition = Vector2.Lerp(curveSamples[curveIndex - 1], curveSamples[curveIndex], segmentRate);
+            Vector3 spawnPosition = new Vector3(formationCenterX + localPosition.x, centerY + localPosition.y, 0f);
+            EnemyBullet bullet = SpawnBossBullet(spawnPosition, Vector2.down, 0f, 9f, i % 2 != 0);
+            if (bullet != null)
+            {
+                // 鳥型を一度見せてから、隊列を保ったまま一気に突入させます。
+                bullet.InitializeDelayed(Vector2.down, rushSpeed, 8f, placementDelay);
             }
         }
     }
 
-    private void FireEvenWayFromPoint(Vector3 spawnPosition, Vector3 targetPosition, int wayCount, float spreadAngle, float speed, float angleOffset)
+    // Stage3 / BossE 通常弾幕。上端の太い予告レーザーを弾源として見せた後、
+    // 同じ判定線から低速の米粒弾を時間差で降らせます。
+    public void FireBossRekkaRainLaser()
+    {
+        if (activeBulletPatternCoroutine != null || PlayerAreaCollider == null)
+        {
+            return;
+        }
+
+        activeBulletPatternCoroutine = StartCoroutine(FireRekkaRainLaserRoutine());
+    }
+
+    private System.Collections.IEnumerator FireRekkaRainLaserRoutine()
+    {
+        Bounds bounds = PlayerAreaCollider.bounds;
+        float laserY = bounds.max.y - 0.38f;
+        Stage3LaserHazard laser = CreateStage3Laser(
+            "RekkaRainSourceLaser",
+            new[]
+            {
+                new Vector2(bounds.min.x + 0.12f, laserY),
+                new Vector2(bounds.max.x - 0.12f, laserY)
+            },
+            0.72f,
+            0.9f,
+            2.9f,
+            Vector2.zero,
+            Stage3LaserPalette.Rekka);
+        if (laser != null)
+        {
+            PlayEnemyLaserSound();
+        }
+
+        yield return new WaitForSeconds(0.9f);
+        const int rainWaveCount = 7;
+        const int bulletsPerWave = 8;
+        for (int wave = 0; wave < rainWaveCount; wave++)
+        {
+            for (int i = 0; i < bulletsPerWave; i++)
+            {
+                float laneRate = (i + Random.Range(0.08f, 0.92f)) / bulletsPerWave;
+                float x = Mathf.Lerp(bounds.min.x + 0.16f, bounds.max.x - 0.16f, laneRate);
+                Vector2 direction = new Vector2(Random.Range(-0.13f, 0.13f), -1f).normalized;
+                SpawnBossBullet(
+                    new Vector3(x, laserY - 0.18f, 0f),
+                    direction,
+                    Random.Range(0.82f, 1.28f),
+                    12f,
+                    (i + wave) % 3 == 0);
+            }
+
+            PlayEnemyBulletSound();
+            yield return new WaitForSeconds(0.23f);
+        }
+
+        activeBulletPatternCoroutine = null;
+    }
+
+    // Stage3 / BossE 詰石「パイルドストーン」。左右へ5基ずつ石を縦置きし、
+    // 石そのものではなく各石を弾源とした低速全方位弾を展開します。
+    public void FireBossPiledStone()
+    {
+        if (activeBulletPatternCoroutine != null || PlayerAreaCollider == null)
+        {
+            return;
+        }
+
+        activeBulletPatternCoroutine = StartCoroutine(FirePiledStoneRoutine());
+    }
+
+    private System.Collections.IEnumerator FirePiledStoneRoutine()
+    {
+        bool placedNow = EnsurePiledStoneSources();
+        yield return new WaitForSeconds(placedNow ? 0.72f : 0.12f);
+
+        int sourceIndex = 0;
+        foreach (EnemyBullet source in stage3StoneSources)
+        {
+            if (source == null)
+            {
+                continue;
+            }
+
+            const int wayCount = 18;
+            float baseAngle = (stage3VolleyIndex * 7f) + (sourceIndex % 2 == 0 ? 0f : 10f);
+            for (int way = 0; way < wayCount; way++)
+            {
+                float angle = baseAngle + way * (360f / wayCount);
+                SpawnBossBullet(source.transform.position, AngleToDirection(angle), 1.18f, 10f, way % 2 != 0);
+            }
+
+            sourceIndex++;
+            if (sourceIndex % 2 == 0)
+            {
+                yield return new WaitForSeconds(0.06f);
+            }
+        }
+
+        stage3VolleyIndex++;
+        PlayEnemyBulletSound();
+        activeBulletPatternCoroutine = null;
+    }
+
+    private bool EnsurePiledStoneSources()
+    {
+        stage3StoneSources.RemoveAll(source => source == null);
+        if (stage3StoneSources.Count > 0 || PlayerAreaCollider == null)
+        {
+            return false;
+        }
+
+        EnemyBullet sourcePrefab = stoneBulletPrefab != null
+            ? stoneBulletPrefab
+            : (activeLargeBulletPrefab != null ? activeLargeBulletPrefab : largeBulletPrefab);
+        if (sourcePrefab == null)
+        {
+            return false;
+        }
+
+        Bounds bounds = PlayerAreaCollider.bounds;
+        float horizontalOffset = Mathf.Min(2.15f, bounds.extents.x * 0.52f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int row = 0; row < 5; row++)
+            {
+                float rowRate = row / 4f;
+                float y = Mathf.Lerp(bounds.center.y - 1.55f, bounds.max.y - 0.72f, rowRate);
+                Vector3 position = new Vector3(bounds.center.x + side * horizontalOffset, y, 0f);
+                EnemyBullet source = Instantiate(sourcePrefab, position, Quaternion.identity);
+                source.name = $"PiledStone_{(side < 0 ? "L" : "R")}_{row + 1}";
+                source.gameObject.tag = "Untagged";
+                // スペル制限時間より長く保持し、フェーズ切替時の一括消去へ任せます。
+                source.Initialize(Vector2.down, 0f, 90f);
+                // Initializeは進行方向へSpriteを回すため、停止した石まで上下反転してしまいます。
+                // 石は正立へ戻し、左右列は中央を向くよう鏡像にします。
+                source.transform.rotation = Quaternion.identity;
+                SpriteRenderer stoneRenderer = source.GetComponentInChildren<SpriteRenderer>();
+                if (stoneRenderer != null)
+                {
+                    stoneRenderer.flipX = side > 0;
+                }
+                source.enabled = false;
+                stage3StoneSources.Add(source);
+            }
+        }
+
+        return true;
+    }
+
+    // Stage3 / BossC 通常1・2。円形の団体弾を端末から一塊として射出し、
+    // 左右壁では一度だけ反射させます。第2通常は呼び出し間隔と群速度が速くなります。
+    public void FireBossUltrasonicRing(bool fast)
+    {
+        if (activeBulletPatternCoroutine != null || PlayerAreaCollider == null)
+        {
+            return;
+        }
+
+        activeBulletPatternCoroutine = StartCoroutine(FireUltrasonicRingRoutine(fast));
+    }
+
+    private System.Collections.IEnumerator FireUltrasonicRingRoutine(bool fast)
+    {
+        // 端末を先に左右へ開き、弾が端末から離れて突然現れないよう短い展開時間を見せます。
+        GetStage3FamiliarShotOrigins(fast ? 1.1f : 1.55f);
+        yield return new WaitForSeconds(fast ? 0.14f : 0.18f);
+
+        Bounds bounds = PlayerAreaCollider.bounds;
+        System.Collections.Generic.List<Vector3> origins = GetStage3FamiliarShotOrigins(fast ? 1.1f : 1.55f);
+        int groupCount = Mathf.Min(fast ? 3 : 2, origins.Count);
+        for (int group = 0; group < groupCount; group++)
+        {
+            int originIndex = (stage3VolleyIndex + group * Mathf.Max(1, origins.Count / groupCount)) % origins.Count;
+            Vector3 center = origins[originIndex] + Vector3.down * 0.12f;
+            int bulletCount = GameDifficultyRuntime.AdjustBossWayCount(fast ? 16 : 14);
+            float ringRadius = fast ? 0.38f : 0.34f;
+            // 必ず最寄りの側壁へ向け、浅い角度で一度反射してから画面内へ戻します。
+            float relativeX = center.x - bounds.center.x;
+            float horizontalSign = Mathf.Abs(relativeX) > 0.05f
+                ? Mathf.Sign(relativeX)
+                : (((stage3VolleyIndex + group) & 1) == 0 ? -1f : 1f);
+            int difficultyRank = GameDifficultyRuntime.DifficultyRank;
+            float horizontalBoost = difficultyRank >= 1
+                ? 0.34f + (difficultyRank - 1) * 0.24f
+                : 0f;
+            float verticalRate = difficultyRank >= 1
+                ? Mathf.Max(0.66f, 0.86f - (difficultyRank - 1) * 0.09f)
+                : 1f;
+            Vector2 groupVelocity = new Vector2(
+                horizontalSign * ((fast ? 2.65f : 2.3f) + horizontalBoost),
+                (fast ? -1.55f : -1.35f) * verticalRate);
+
+            for (int i = 0; i < bulletCount; i++)
+            {
+                Vector2 ringOffset = AngleToDirection(i * (360f / bulletCount)) * ringRadius;
+                SpawnStage3ReflectingBullet(
+                    center + (Vector3)ringOffset,
+                    groupVelocity,
+                    bounds,
+                    1,
+                    8f,
+                    i % 2 != 0);
+            }
+        }
+
+        stage3VolleyIndex++;
+        PlayEnemyBulletSound();
+        activeBulletPatternCoroutine = null;
+    }
+
+    // Stage3 / 探知「聴音発信型レーダー MK-1」。横長の正弦波を隙間で二分し、
+    // ストライプを保ったまま下へ送ります。隙間は波ごとに左右へ移ります。
+    public void FireBossWaveformRadar()
+    {
+        if (PlayerAreaCollider == null)
+        {
+            return;
+        }
+
+        Bounds bounds = PlayerAreaCollider.bounds;
+        float[] gapRates = { 0.24f, 0.67f, 0.4f, 0.78f, 0.31f, 0.57f };
+        float gapCenter = Mathf.Lerp(
+            bounds.min.x + 0.55f,
+            bounds.max.x - 0.55f,
+            gapRates[stage3RadarWaveIndex % gapRates.Length]);
+        // 波形同士の切れ目を広げ、レーダーを横切る余裕を少し増やします。
+        float gapHalfWidth = 0.55f;
+        float y = bounds.max.y - 0.46f;
+        float phase = stage3RadarWaveIndex * 0.85f;
+        const float travelSpeed = 0.82f;
+        float activeSeconds = (bounds.size.y + 1.1f) / travelSpeed;
+
+        CreateStage3Laser(
+            $"WaveRadarLeft_{stage3RadarWaveIndex}",
+            BuildWaveformPoints(bounds.min.x + 0.08f, gapCenter - gapHalfWidth, y, phase),
+            0.2f,
+            0.78f,
+            activeSeconds,
+            new Vector2(0f, -travelSpeed),
+            Stage3LaserPalette.Radar);
+        CreateStage3Laser(
+            $"WaveRadarRight_{stage3RadarWaveIndex}",
+            BuildWaveformPoints(gapCenter + gapHalfWidth, bounds.max.x - 0.08f, y, phase),
+            0.2f,
+            0.78f,
+            activeSeconds,
+            new Vector2(0f, -travelSpeed),
+            Stage3LaserPalette.Radar);
+
+        GetStage3FamiliarShotOrigins(0.85f);
+        stage3RadarWaveIndex++;
+        PlayEnemyLaserSound();
+    }
+
+    private System.Collections.Generic.List<Vector2> BuildWaveformPoints(float startX, float endX, float centerY, float phase)
+    {
+        // 適度な制御点をCatmull-Rom補間し、Collider数を抑えながら連続した曲線にします。
+        const int pointCount = 24;
+        System.Collections.Generic.List<Vector2> points = new System.Collections.Generic.List<Vector2>(pointCount);
+        for (int i = 0; i < pointCount; i++)
+        {
+            float rate = i / (float)(pointCount - 1);
+            float x = Mathf.Lerp(startX, endX, rate);
+            float y = centerY + Mathf.Sin(rate * Mathf.PI * 4f + phase) * 0.2f;
+            points.Add(new Vector2(x, y));
+        }
+
+        return points;
+    }
+
+    // Stage3 / 探知「八一式 電信探信儀」。長い予告時間を取った直交グリッドを
+    // PlayAreaへ描き、初波からBoss本体による自機狙い1Wayを重ねます。
+    public void FireBossRadarGrid()
+    {
+        if (PlayerAreaCollider == null)
+        {
+            return;
+        }
+
+        Bounds bounds = PlayerAreaCollider.bounds;
+        float cellSize;
+        float warningSeconds;
+        switch (GameDifficultyRuntime.SelectedDifficulty)
+        {
+            case GameDifficultyLevel.Easy:
+                cellSize = 1.28f;
+                warningSeconds = 1.72f;
+                break;
+            case GameDifficultyLevel.Hard:
+                cellSize = 0.86f;
+                warningSeconds = 0.98f;
+                break;
+            case GameDifficultyLevel.Lunatic:
+                cellSize = 0.72f;
+                warningSeconds = 0.76f;
+                break;
+            default:
+                cellSize = 1.05f;
+                warningSeconds = 1.3f;
+                break;
+        }
+
+        float phaseOffset = cellSize * ((stage3RadarWaveIndex & 1) == 0 ? 0.25f : 0.75f);
+        int verticalIndex = 0;
+        for (float x = bounds.min.x + phaseOffset; x < bounds.max.x; x += cellSize)
+        {
+            CreateStage3Laser(
+                $"RadarGridVertical_{stage3RadarWaveIndex}_{verticalIndex++}",
+                new[]
+                {
+                    new Vector2(x, bounds.min.y),
+                    new Vector2(x, bounds.max.y)
+                },
+                0.13f,
+                warningSeconds,
+                0.95f,
+                Vector2.zero,
+                Stage3LaserPalette.Radar);
+        }
+
+        int horizontalIndex = 0;
+        for (float y = bounds.min.y + phaseOffset; y < bounds.max.y; y += cellSize)
+        {
+            CreateStage3Laser(
+                $"RadarGridHorizontal_{stage3RadarWaveIndex}_{horizontalIndex++}",
+                new[]
+                {
+                    new Vector2(bounds.min.x, y),
+                    new Vector2(bounds.max.x, y)
+                },
+                0.13f,
+                warningSeconds,
+                0.95f,
+                Vector2.zero,
+                Stage3LaserPalette.Radar);
+        }
+
+        if (HasTargetPlayer())
+        {
+            GetStage3FamiliarShotOrigins(1.8f);
+            if (stage3RadarAimedShotCoroutine == null)
+            {
+                stage3RadarAimedShotCoroutine = StartCoroutine(FireRadarAimedShotsRoutine());
+            }
+        }
+
+        stage3RadarWaveIndex++;
+        PlayEnemyLaserSound();
+    }
+
+    private System.Collections.IEnumerator FireRadarAimedShotsRoutine()
+    {
+        // 初弾を従来より早く出し、以降はグリッドの周期とは独立して狙撃を続けます。
+        yield return new WaitForSeconds(1.25f);
+        while (activeStagePattern != null && activeStagePattern.bulletPatternId == 18)
+        {
+            if (HasTargetPlayer())
+            {
+                Vector3 origin = transform.position;
+                Vector2 direction = TargetPlayer.AimTargetPosition - origin;
+                SpawnBossBullet(origin, direction, 3.25f, 7f, false);
+                PlayEnemyBulletSound();
+            }
+
+            yield return new WaitForSeconds(3.2f);
+        }
+
+        stage3RadarAimedShotCoroutine = null;
+    }
+
+    // Stage3 / BossC 通常3。PlayArea全幅へ5本のワインダーを均等に通し、
+    // 一定周期だけ一本を止めて列移動用の切れ目を作ります。
+    public void FireBossRiceWinder()
+    {
+        if (PlayerAreaCollider == null)
+        {
+            return;
+        }
+
+        GetStage3FamiliarShotOrigins(0.35f);
+        Vector3 origin = transform.position;
+        Bounds bounds = PlayerAreaCollider.bounds;
+        int laneCount = GameDifficultyRuntime.DifficultyRank >= 3
+            ? 9
+            : (GameDifficultyRuntime.DifficultyRank >= 2 ? 7 : 5);
+        float horizontalMargin = bounds.size.x * 0.04f;
+        float drift = Mathf.PingPong(stage3WinderShotIndex * 0.018f, 0.7f) - 0.35f;
+        int laneChangeFrame = stage3WinderShotIndex % 84;
+        bool openLaneWindow = laneChangeFrame >= 68 && laneChangeFrame < 77;
+        int openLane = (stage3WinderShotIndex / 84) % laneCount;
+        if (GameDifficultyRuntime.IsNormalOrHigher && openLane == laneCount / 2)
+        {
+            // Boss正面の列を丸ごと空け続けず、前安置の固定化を防ぎます。
+            openLane = (openLane + 1) % laneCount;
+        }
+        for (int lane = 0; lane < laneCount; lane++)
+        {
+            // 9連射だけ一本を止め、隣のワインダー列へ横切れる明確な切れ目を作ります。
+            if (openLaneWindow && lane == openLane)
+            {
+                continue;
+            }
+
+            float laneRate = lane / (float)(laneCount - 1);
+            float targetX = Mathf.Lerp(
+                bounds.min.x + horizontalMargin,
+                bounds.max.x - horizontalMargin,
+                laneRate);
+            targetX = Mathf.Clamp(
+                targetX + drift,
+                bounds.min.x + horizontalMargin,
+                bounds.max.x - horizontalMargin);
+            Vector3 target = new Vector3(targetX, bounds.min.y - 0.5f, origin.z);
+            Vector2 direction = target - origin;
+            SpawnBossBullet(origin, direction, 2.65f, 8.5f, lane % 2 != 0);
+        }
+
+        if (stage3WinderShotIndex % 6 == 0)
+        {
+            PlayEnemyBulletSound();
+        }
+
+        stage3WinderShotIndex++;
+    }
+
+    // Stage3 / 化学「復活液の即席レシピ」。暗い中弾を下部へ設置し、Bossが
+    // Y位置を保ったまま一基ずつ同じXへ移動して照射し、発光した弾源から低速上方弾を撒きます。
+    public void FireBossRevivalRecipe()
+    {
+        if (activeBulletPatternCoroutine != null || PlayerAreaCollider == null)
+        {
+            return;
+        }
+
+        activeBulletPatternCoroutine = StartCoroutine(FireRevivalRecipeRoutine());
+    }
+
+    private System.Collections.IEnumerator FireRevivalRecipeRoutine()
+    {
+        Bounds bounds = PlayerAreaCollider.bounds;
+        EnemyBullet orbPrefab = activeLargeBulletPrefab != null
+            ? activeLargeBulletPrefab
+            : (activePrimaryBulletPrefab != null ? activePrimaryBulletPrefab : largeBulletPrefab);
+        if (orbPrefab == null)
+        {
+            activeBulletPatternCoroutine = null;
+            yield break;
+        }
+
+        const int orbCount = 5;
+        EnemyBullet[] orbs = new EnemyBullet[orbCount];
+        for (int i = 0; i < orbCount; i++)
+        {
+            float rate = (i + 0.5f) / orbCount;
+            Vector3 position = new Vector3(
+                Mathf.Lerp(bounds.min.x + 0.32f, bounds.max.x - 0.32f, rate),
+                bounds.min.y,
+                0f);
+            EnemyBullet orb = Instantiate(orbPrefab, position, Quaternion.identity);
+            orb.name = $"RevivalSolution_{i + 1}";
+            orb.gameObject.tag = "Untagged";
+            orb.Initialize(Vector2.up, 0f, 16f);
+            orb.enabled = false;
+            SpriteRenderer renderer = orb.GetComponentInChildren<SpriteRenderer>();
+            if (renderer != null)
+            {
+                renderer.color = new Color(0.2f, 0.13f, 0.3f, 0.68f);
+            }
+            orbs[i] = orb;
+        }
+
+        GetStage3FamiliarShotOrigins(orbCount * 1.15f);
+        yield return new WaitForSeconds(0.65f);
+        stage3PatternMovementOverride = true;
+        float activationY = transform.position.y;
+
+        for (int i = 0; i < orbs.Length; i++)
+        {
+            EnemyBullet orb = orbs[i];
+            if (orb == null)
+            {
+                continue;
+            }
+
+            Vector3 target = new Vector3(
+                orb.transform.position.x,
+                activationY,
+                transform.position.z);
+            yield return MoveStage3BossTo(target, 0.54f);
+
+            CreateStage3Laser(
+                $"RevivalActivationLaser_{i + 1}",
+                new[]
+                {
+                    (Vector2)transform.position,
+                    (Vector2)orb.transform.position
+                },
+                0.24f,
+                0.28f,
+                0.38f,
+                Vector2.zero,
+                Stage3LaserPalette.Chemistry);
+            PlayEnemyLaserSound();
+            yield return new WaitForSeconds(0.29f);
+
+            orb.gameObject.tag = "EnemyBullet";
+            SpriteRenderer renderer = orb.GetComponentInChildren<SpriteRenderer>();
+            if (renderer != null)
+            {
+                renderer.color = new Color(0.78f, 0.92f, 1f, 1f);
+            }
+
+            int wayCount = GameDifficultyRuntime.AdjustBossWayCount(24);
+            for (int way = 0; way < wayCount; way++)
+            {
+                float angle = Mathf.Lerp(12f, 168f, way / (wayCount - 1f));
+                float speed = 0.68f + (way % 4) * 0.12f;
+                SpawnBossBullet(orb.transform.position, AngleToDirection(angle), speed, 12f, way % 2 != 0);
+            }
+
+            PlayEnemyBulletSound();
+            // 各調合を一つのリズムとして読めるよう、次の球へ移る前に余白を取ります。
+            yield return new WaitForSeconds(0.82f);
+        }
+
+        Vector3 returnTarget = new Vector3(bounds.center.x, activationY, transform.position.z);
+        yield return MoveStage3BossTo(returnTarget, 0.72f);
+        stage3PatternMovementOverride = false;
+        PickNextMoveTarget();
+        activeBulletPatternCoroutine = null;
+        if (activeStagePattern != null && activeStagePattern.bulletPatternId == 20)
+        {
+            // 外側の発射タイマーが実行中ルーチンを空振りしていても、次巡をすぐ再予約します。
+            nextStagePatternFireTime = Time.time + GameDifficultyRuntime.ScaleBossFireInterval(0.65f);
+        }
+    }
+
+    private System.Collections.IEnumerator MoveStage3BossTo(Vector3 target, float duration)
+    {
+        Vector3 start = transform.position;
+        float safeDuration = Mathf.Max(0.05f, duration);
+        float elapsed = 0f;
+        while (elapsed < safeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float rate = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / safeDuration));
+            Vector3 previous = transform.position;
+            transform.position = Vector3.Lerp(start, target, rate);
+            SetAnimationDirection(transform.position - previous);
+            yield return null;
+        }
+
+        transform.position = target;
+    }
+
+    // Stage3 / 畏怖「病原菌の運び」。左右へ展開した索敵端末が蛇行する保菌弾を運び、
+    // 一定時間後に低速の胞子弾へ分裂させる最終スペルです。
+    public void FireBossPathogenCarriers()
+    {
+        if (activeBulletPatternCoroutine != null)
+        {
+            return;
+        }
+
+        activeBulletPatternCoroutine = StartCoroutine(FirePathogenCarriersRoutine());
+    }
+
+    private System.Collections.IEnumerator FirePathogenCarriersRoutine()
+    {
+        // 展開指示と同時に周回位置から弾が現れないよう、端末の移動を短く見せてから発射します。
+        GetStage3FamiliarShotOrigins(1.2f);
+        yield return new WaitForSeconds(0.14f);
+        System.Collections.Generic.List<Vector3> origins = GetStage3FamiliarShotOrigins(1.2f);
+        // 全端末は展開させつつ弾源は交互の2体に絞り、分裂後も視認できる密度を保ちます。
+        int sourceCount = Mathf.Min(2, origins.Count);
+        for (int sourceIndex = 0; sourceIndex < sourceCount; sourceIndex++)
+        {
+            Vector3 origin = origins[(sourceIndex + stage3VolleyIndex) % origins.Count];
+            for (int lane = -1; lane <= 1; lane++)
+            {
+                Vector2 direction = new Vector2(lane * 0.2f, -1f).normalized;
+                float seedLifeTime = ResolvePatternBulletLifeTime(6f);
+                EnemyBullet seed = SpawnBossBullet(origin, direction, 1.42f, seedLifeTime, (sourceIndex + lane) % 2 != 0);
+                if (seed == null)
+                {
+                    continue;
+                }
+
+                seed.InitializeDelayedSway(
+                    direction,
+                    1.42f,
+                    seedLifeTime,
+                    lane == 0 ? 0.12f : 0f,
+                    0.58f + sourceIndex * 0.08f,
+                    3.4f,
+                    stage3VolleyIndex * 0.55f + sourceIndex);
+                StartCoroutine(BurstPathogenSeed(seed, 1.35f + lane * 0.08f));
+            }
+        }
+
+        stage3VolleyIndex++;
+        PlayEnemyBulletSound();
+        activeBulletPatternCoroutine = null;
+    }
+
+    private System.Collections.IEnumerator BurstPathogenSeed(EnemyBullet seed, float delay)
+    {
+        yield return new WaitForSeconds(Mathf.Max(0.1f, delay));
+        if (seed == null || activeStagePattern == null || activeStagePattern.bulletPatternId != 21)
+        {
+            yield break;
+        }
+
+        Vector3 burstPosition = seed.transform.position;
+        Destroy(seed.gameObject);
+        const int wayCount = 8;
+        float angleOffset = stage3VolleyIndex * 9f;
+        for (int i = 0; i < wayCount; i++)
+        {
+            float angle = angleOffset + i * (360f / wayCount);
+            SpawnBossBullet(burstPosition, AngleToDirection(angle), 0.92f, 7.5f, i % 2 != 0);
+        }
+    }
+
+    private void FireBossPathogenDifficultyPressure(int additionalBulletCount)
+    {
+        if (PlayerAreaCollider == null || Time.time < nextStage3DifficultyPressureTime)
+        {
+            return;
+        }
+
+        int hazardCount = Mathf.Clamp(additionalBulletCount, 1, 4);
+        EnemyBullet mediumPrefab = GameManager != null
+            ? GameManager.ResolveEnemyBulletPrefab(1209)
+            : null;
+        EnemyBullet largePrefab = activeLargeBulletPrefab != null
+            ? activeLargeBulletPrefab
+            : (GameManager != null ? GameManager.ResolveEnemyBulletPrefab(1142) : null);
+        if (mediumPrefab == null && largePrefab == null)
+        {
+            return;
+        }
+
+        Bounds bounds = PlayerAreaCollider.bounds;
+        float margin = Mathf.Min(0.72f, bounds.size.x * 0.1f);
+        float phaseShift = Mathf.PingPong(stage3VolleyIndex * 0.19f, 0.42f) - 0.21f;
+        for (int i = 0; i < hazardCount; i++)
+        {
+            float rate = (i + 0.5f) / hazardCount;
+            float x = Mathf.Clamp(
+                Mathf.Lerp(bounds.min.x + margin, bounds.max.x - margin, rate) + phaseShift,
+                bounds.min.x + margin,
+                bounds.max.x - margin);
+            Vector3 position = new Vector3(x, bounds.max.y - 0.18f, transform.position.z);
+            bool useLarge = (i & 1) != 0;
+            EnemyBullet prefab = useLarge && largePrefab != null ? largePrefab : mediumPrefab;
+            if (prefab == null)
+            {
+                prefab = largePrefab;
+            }
+
+            EnemyBullet pressureBullet = Instantiate(prefab, position, Quaternion.identity);
+            pressureBullet.name = useLarge ? "PathogenPressureLarge" : "PathogenPressureMedium";
+            Vector2 direction = new Vector2(((i & 1) == 0 ? 1f : -1f) * 0.1f, -1f);
+            pressureBullet.Initialize(direction, useLarge ? 0.48f : 0.72f, 13f);
+        }
+
+        nextStage3DifficultyPressureTime = Time.time + (hazardCount >= 4 ? 1.9f : 2.4f);
+        PlayEnemyBulletSound();
+    }
+
+    private Stage3LaserHazard CreateStage3Laser(
+        string objectName,
+        System.Collections.Generic.IReadOnlyList<Vector2> worldPoints,
+        float width,
+        float warningSeconds,
+        float activeSeconds,
+        Vector2 velocity,
+        Stage3LaserPalette palette = Stage3LaserPalette.Violet)
+    {
+        if (worldPoints == null || worldPoints.Count < 2)
+        {
+            return null;
+        }
+
+        GameObject laserObject = new GameObject(objectName);
+        Stage3LaserHazard laser = laserObject.AddComponent<Stage3LaserHazard>();
+        ConfigureStage3LaserPalette(laser, palette);
+        laser.InitializeWorld(worldPoints, width, warningSeconds, activeSeconds, velocity);
+        return laser;
+    }
+
+    private static void ConfigureStage3LaserPalette(Stage3LaserHazard laser, Stage3LaserPalette palette)
+    {
+        if (laser == null)
+        {
+            return;
+        }
+
+        switch (palette)
+        {
+            case Stage3LaserPalette.Rekka:
+                laser.ConfigurePalette(
+                    new Color(1f, 0.46f, 0.08f, 0.3f),
+                    new Color(1f, 0.12f, 0.025f, 0.98f));
+                break;
+            case Stage3LaserPalette.Radar:
+                laser.ConfigurePalette(
+                    new Color(0.16f, 0.72f, 1f, 0.3f),
+                    new Color(0.38f, 0.84f, 1f, 0.98f));
+                break;
+            case Stage3LaserPalette.Chemistry:
+                laser.ConfigurePalette(
+                    new Color(0.34f, 0.95f, 0.74f, 0.28f),
+                    new Color(0.5f, 1f, 0.86f, 0.98f));
+                break;
+            case Stage3LaserPalette.Spark:
+                laser.ConfigurePalette(
+                    new Color(0.68f, 0.3f, 0.95f, 0.34f),
+                    new Color(0.82f, 0.48f, 1f, 1f));
+                break;
+            default:
+                laser.ConfigurePalette(
+                    new Color(0.68f, 0.3f, 0.95f, 0.28f),
+                    new Color(0.82f, 0.48f, 1f, 0.94f));
+                break;
+        }
+    }
+
+    private EnemyBullet SpawnStage3ReflectingBullet(
+        Vector3 spawnPosition,
+        Vector2 velocity,
+        Bounds bounds,
+        int reflectionCount,
+        float lifeTime,
+        bool useSecondary)
+    {
+        lifeTime = ResolvePatternBulletLifeTime(lifeTime);
+        EnemyBullet prefab = useSecondary && activeSecondaryBulletPrefab != null
+            ? activeSecondaryBulletPrefab
+            : (activePrimaryBulletPrefab != null ? activePrimaryBulletPrefab : EnemyBulletPrefab);
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        EnemyBullet bullet = Instantiate(prefab, spawnPosition, Quaternion.identity);
+        Stage3ReflectingBullet reflectingBullet = bullet.gameObject.AddComponent<Stage3ReflectingBullet>();
+        reflectingBullet.Configure(velocity * GameDifficultyRuntime.BulletSpeedMultiplier, bounds, reflectionCount, lifeTime);
+        return bullet;
+    }
+
+    private void FireEvenWayFromPoint(
+        Vector3 spawnPosition,
+        Vector3 targetPosition,
+        int wayCount,
+        float spreadAngle,
+        float speed,
+        float angleOffset,
+        bool startWithSecondary)
     {
         Vector2 baseDirection = targetPosition - spawnPosition;
         float baseAngle = DirectionToAngle(baseDirection) + angleOffset;
@@ -1010,13 +2185,59 @@ public class BossA : Enemy
 
         for (int i = 0; i < wayCount; i++)
         {
-            SpawnEnemyBullet(spawnPosition, AngleToDirection(startAngle + step * i), speed, smallBulletLifeTime);
+            SpawnBossBullet(
+                spawnPosition,
+                AngleToDirection(startAngle + step * i),
+                speed,
+                smallBulletLifeTime,
+                startWithSecondary ? i % 2 == 0 : i % 2 != 0);
         }
+    }
+
+    private EnemyBullet SpawnBossBullet(Vector3 spawnPosition, Vector2 direction, float speed, float lifeTime, bool useSecondary)
+    {
+        lifeTime = ResolvePatternBulletLifeTime(lifeTime);
+        bool useFeatherDesign = activeBulletDesignPatternId == 6;
+        EnemyBullet prefab = useFeatherDesign
+            ? featherBulletPrefab
+            : (useSecondary && activeSecondaryBulletPrefab != null
+                ? activeSecondaryBulletPrefab
+                : activePrimaryBulletPrefab);
+        if (prefab == null)
+        {
+            return SpawnEnemyBullet(spawnPosition, direction, speed, lifeTime);
+        }
+
+        if (direction == Vector2.zero)
+        {
+            direction = Vector2.down;
+        }
+
+        EnemyBullet bullet = Instantiate(prefab, spawnPosition, Quaternion.identity);
+        bullet.Initialize(direction, speed, lifeTime);
+        return bullet;
+    }
+
+    private float ResolvePatternBulletLifeTime(float fallbackLifeTime)
+    {
+        if (activeStagePattern != null && activeStagePattern.overrideBulletLifetime)
+        {
+            return Mathf.Max(0.1f, activeStagePattern.bulletLifetimeSeconds);
+        }
+
+        return Mathf.Max(0.1f, fallbackLifeTime);
     }
 
     private EnemyBullet SpawnFeatherBullet(Vector3 spawnPosition, Vector2 direction, float speed, float lifeTime)
     {
-        if (featherBulletPrefab == null)
+        lifeTime = ResolvePatternBulletLifeTime(lifeTime);
+        bool useOriginalFeather = activeBulletDesignPatternId == 5
+            || activeBulletDesignPatternId == 6
+            || activeBulletDesignPatternId == 9;
+        EnemyBullet designedPrefab = !useOriginalFeather && activeSecondaryBulletPrefab != null
+            ? activeSecondaryBulletPrefab
+            : featherBulletPrefab;
+        if (designedPrefab == null)
         {
             // Prefabが未設定でも弾幕自体が欠けないよう、通常弾へフォールバックします。
             return SpawnEnemyBullet(spawnPosition, direction, speed, lifeTime);
@@ -1027,7 +2248,7 @@ public class BossA : Enemy
             direction = Vector2.down;
         }
 
-        EnemyBullet bullet = Instantiate(featherBulletPrefab, spawnPosition, Quaternion.identity);
+        EnemyBullet bullet = Instantiate(designedPrefab, spawnPosition, Quaternion.identity);
         bullet.Initialize(direction, speed, lifeTime);
         return bullet;
     }
@@ -1055,6 +2276,27 @@ public class BossA : Enemy
             activeBulletPatternCoroutine = null;
         }
 
+        if (stage3RadarAimedShotCoroutine != null)
+        {
+            StopCoroutine(stage3RadarAimedShotCoroutine);
+            stage3RadarAimedShotCoroutine = null;
+        }
+
+        if (stage3FrontSparkCoroutine != null)
+        {
+            StopCoroutine(stage3FrontSparkCoroutine);
+            stage3FrontSparkCoroutine = null;
+        }
+
+        stage3PatternMovementOverride = false;
+        stage3FrontSparkMovementLock = false;
+        stage3StoneSources.Clear();
+        stage3VolleyIndex = 0;
+        stage3RadarWaveIndex = 0;
+        stage3WinderShotIndex = 0;
+        nextStage3DifficultyPressureTime = 0f;
+        nextStage3FrontSparkTime = 0f;
+
         if (GameManager != null)
         {
             GameManager.ClearBossPatternBullets();
@@ -1064,7 +2306,10 @@ public class BossA : Enemy
     protected override void OnTriggerEnter2D(Collider2D other)
     {
         PlayerBullet playerBullet = other.GetComponent<PlayerBullet>();
-        if (playerBullet != null && activeSpellCardPattern != null && CurrentHealth - playerBullet.Damage <= 0)
+        if (!isPhaseTransitionActive
+            && playerBullet != null
+            && activeSpellCardPattern != null
+            && CurrentHealth - playerBullet.Damage <= 0)
         {
             EndActiveSpellCard(completedByTimeout: false);
         }
@@ -1074,6 +2319,11 @@ public class BossA : Enemy
 
     protected override void TakeDamage(int damage)
     {
+        if (isPhaseTransitionActive)
+        {
+            return;
+        }
+
         if (activeSpellCardPattern != null && CurrentHealth - damage <= 0)
         {
             EndActiveSpellCard(completedByTimeout: false);
@@ -1082,6 +2332,11 @@ public class BossA : Enemy
         SetCurrentHealthValue(CurrentHealth - damage);
         if (CurrentHealth > 0)
         {
+            if (activeStagePattern != null && GetStagePatternForHealth() != activeStagePattern)
+            {
+                BeginPhaseTransition();
+            }
+
             return;
         }
 
@@ -1108,11 +2363,54 @@ public class BossA : Enemy
         EndActiveSpellCard(completedByTimeout: false);
         ResetPhaseTimers();
         PickNextMoveTarget();
+        BeginPhaseTransition();
+    }
+
+    private void BeginPhaseTransition()
+    {
+        if (isPhaseTransitionActive)
+        {
+            return;
+        }
+
+        EndActiveSpellCard(completedByTimeout: false);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayBossPhaseSe();
+        }
+        ClearPreviousBulletPattern();
+        activeStagePattern = null;
+        isPhaseTransitionActive = true;
+        phaseTransitionRoutine = StartCoroutine(WaitForPhaseTransition());
+    }
+
+    private System.Collections.IEnumerator WaitForPhaseTransition()
+    {
+        for (int frame = 0; frame < PhaseTransitionFrames; frame++)
+        {
+            yield return null;
+        }
+
+        isPhaseTransitionActive = false;
+        phaseTransitionRoutine = null;
+        ResetPhaseTimers();
+        PickNextMoveTarget();
     }
 
     protected override void Defeat()
     {
+        if (hasStartedDefeat)
+        {
+            return;
+        }
+
+        hasStartedDefeat = true;
         bool shouldEscape = !usesFinalBossDefinition;
+        if (usesFinalBossDefinition)
+        {
+            BossDestructionEffect.TrySpawn(this);
+        }
+
         if (usesFinalBossDefinition && GameManager != null)
         {
             GameManager.SpawnBossGaugeBreakItems(transform.position);

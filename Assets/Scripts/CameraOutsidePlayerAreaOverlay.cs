@@ -2,117 +2,205 @@ using UnityEngine;
 
 public class CameraOutsidePlayerAreaOverlay : MonoBehaviour
 {
+    private const int PanelCount = 4;
+    private static readonly int[] PanelTriangles = { 0, 2, 1, 2, 3, 1 };
+
     // 画面範囲を計算する対象カメラです。未設定ならCamera.mainを使います。
     [SerializeField] private Camera targetCamera;
-    // プレイ可能範囲です。この外側を暗く塗ります。
+    // この範囲内では敵・弾を通常どおり表示します。
     [SerializeField] private Collider2D playerAreaCollider;
-    // 範囲外を塗る色です。アルファ値で透け具合を調整できます。
-    [SerializeField] private Color fillColor = new Color(0.05f, 0.05f, 0.08f, 0.7f);
-    // UIや弾との前後関係を決める描画順です。
+    // 最背面と同じ画像を範囲外だけへ再描画し、敵・弾を削除せず視覚的に隠します。
+    [SerializeField] private Texture2D coverTexture;
+    // 敵・弾より前、ボスHP・スペルUIより後ろになる描画順です。
     [SerializeField] private int sortingOrder = 1000;
-    // オーバーレイを置くZ座標です。
     [SerializeField] private float zPosition = 1f;
 
-    // 上、下、左、右の4枚のパネルでPlayerArea外を覆います。
-    private SpriteRenderer[] panels;
-    private Sprite panelSprite;
+    private MeshRenderer[] panels;
+    private Mesh[] panelMeshes;
+    private Vector3[][] panelVertices;
+    private Vector2[][] panelUvs;
+    private Material coverMaterial;
 
     private void Awake()
+    {
+        CacheReferences();
+        CreatePanels();
+    }
+
+    private void LateUpdate()
+    {
+        CacheReferences();
+        if (targetCamera == null || playerAreaCollider == null || coverTexture == null)
+        {
+            SetPanelsVisible(false);
+            return;
+        }
+
+        EnsureMaterial();
+        coverMaterial.mainTexture = coverTexture;
+
+        Bounds cameraBounds = GetCameraBounds();
+        Bounds areaBounds = playerAreaCollider.bounds;
+
+        // 上下左右の範囲外だけへ、最背面画像の同じ位置を継ぎ目なく再描画します。
+        SetPanel(0, cameraBounds.min.x, cameraBounds.max.x, areaBounds.max.y, cameraBounds.max.y, cameraBounds);
+        SetPanel(1, cameraBounds.min.x, cameraBounds.max.x, cameraBounds.min.y, areaBounds.min.y, cameraBounds);
+        SetPanel(2, cameraBounds.min.x, areaBounds.min.x, areaBounds.min.y, areaBounds.max.y, cameraBounds);
+        SetPanel(3, areaBounds.max.x, cameraBounds.max.x, areaBounds.min.y, areaBounds.max.y, cameraBounds);
+    }
+
+    private void OnDestroy()
+    {
+        if (panelMeshes != null)
+        {
+            foreach (Mesh panelMesh in panelMeshes)
+            {
+                DestroyGeneratedObject(panelMesh);
+            }
+        }
+
+        DestroyGeneratedObject(coverMaterial);
+    }
+
+    private void CacheReferences()
     {
         if (targetCamera == null)
         {
             targetCamera = Camera.main;
         }
 
-        if (playerAreaCollider == null)
+        if (playerAreaCollider != null)
         {
-            GameObject areaObject = GameObject.Find("PlayArea");
-            if (areaObject == null)
-            {
-                areaObject = GameObject.Find("PlayerArea");
-            }
-
-            playerAreaCollider = areaObject != null ? areaObject.GetComponent<Collider2D>() : null;
-        }
-
-        panelSprite = CreatePanelSprite();
-        panels = new SpriteRenderer[4];
-
-        // 毎フレーム生成し直さず、起動時に4枚だけ作って位置とサイズを更新します。
-        for (int i = 0; i < panels.Length; i++)
-        {
-            panels[i] = CreatePanel($"OutsideAreaFill_{i}");
-        }
-    }
-
-    private void LateUpdate()
-    {
-        if (targetCamera == null || playerAreaCollider == null)
-        {
-            SetPanelsVisible(false);
             return;
         }
 
-        Bounds cameraBounds = GetCameraBounds();
-        Bounds areaBounds = playerAreaCollider.bounds;
+        GameObject areaObject = GameObject.Find("PlayArea");
+        if (areaObject == null)
+        {
+            areaObject = GameObject.Find("PlayerArea");
+        }
 
-        // 0:上、1:下、2:左、3:右の順で、カメラ内かつPlayerArea外の矩形を作ります。
-        SetPanel(0, cameraBounds.min.x, cameraBounds.max.x, areaBounds.max.y, cameraBounds.max.y);
-        SetPanel(1, cameraBounds.min.x, cameraBounds.max.x, cameraBounds.min.y, areaBounds.min.y);
-        SetPanel(2, cameraBounds.min.x, areaBounds.min.x, areaBounds.min.y, areaBounds.max.y);
-        SetPanel(3, areaBounds.max.x, cameraBounds.max.x, areaBounds.min.y, areaBounds.max.y);
+        playerAreaCollider = areaObject != null ? areaObject.GetComponent<Collider2D>() : null;
+    }
+
+    private void CreatePanels()
+    {
+        panels = new MeshRenderer[PanelCount];
+        panelMeshes = new Mesh[PanelCount];
+        panelVertices = new Vector3[PanelCount][];
+        panelUvs = new Vector2[PanelCount][];
+
+        for (int i = 0; i < PanelCount; i++)
+        {
+            GameObject panelObject = new GameObject($"OutsideAreaCover_{i}");
+            panelObject.transform.SetParent(transform, false);
+
+            MeshFilter meshFilter = panelObject.AddComponent<MeshFilter>();
+            MeshRenderer meshRenderer = panelObject.AddComponent<MeshRenderer>();
+            meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            meshRenderer.receiveShadows = false;
+            meshRenderer.sortingLayerID = 0;
+            meshRenderer.sortingOrder = sortingOrder;
+
+            Mesh mesh = new Mesh
+            {
+                name = $"OutsideAreaCoverMesh_{i}",
+                hideFlags = HideFlags.DontSave
+            };
+            mesh.MarkDynamic();
+            meshFilter.sharedMesh = mesh;
+
+            panels[i] = meshRenderer;
+            panelMeshes[i] = mesh;
+            panelVertices[i] = new Vector3[4];
+            panelUvs[i] = new Vector2[4];
+        }
+    }
+
+    private void EnsureMaterial()
+    {
+        if (coverMaterial == null)
+        {
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                shader = Shader.Find("Unlit/Texture");
+            }
+
+            coverMaterial = new Material(shader)
+            {
+                name = "OutsidePlayerAreaCoverMaterial",
+                hideFlags = HideFlags.DontSave
+            };
+        }
+
+        if (coverMaterial.HasProperty("_Color"))
+        {
+            coverMaterial.SetColor("_Color", Color.white);
+        }
+
+        foreach (MeshRenderer panel in panels)
+        {
+            if (panel != null)
+            {
+                panel.sharedMaterial = coverMaterial;
+                panel.sortingOrder = sortingOrder;
+            }
+        }
     }
 
     private Bounds GetCameraBounds()
     {
-        // Orthographicカメラの表示範囲をワールド座標のBoundsとして計算します。
         float height = targetCamera.orthographicSize * 2f;
         float width = height * targetCamera.aspect;
         Vector3 center = targetCamera.transform.position;
         center.z = zPosition;
-
         return new Bounds(center, new Vector3(width, height, 0f));
     }
 
-    private SpriteRenderer CreatePanel(string panelName)
+    private void SetPanel(
+        int index,
+        float minX,
+        float maxX,
+        float minY,
+        float maxY,
+        Bounds cameraBounds)
     {
-        GameObject panelObject = new GameObject(panelName);
-        panelObject.transform.SetParent(transform, false);
+        minX = Mathf.Clamp(minX, cameraBounds.min.x, cameraBounds.max.x);
+        maxX = Mathf.Clamp(maxX, cameraBounds.min.x, cameraBounds.max.x);
+        minY = Mathf.Clamp(minY, cameraBounds.min.y, cameraBounds.max.y);
+        maxY = Mathf.Clamp(maxY, cameraBounds.min.y, cameraBounds.max.y);
 
-        SpriteRenderer panel = panelObject.AddComponent<SpriteRenderer>();
-        panel.sprite = panelSprite;
-        panel.color = fillColor;
-        panel.sortingOrder = sortingOrder;
-
-        return panel;
-    }
-
-    private Sprite CreatePanelSprite()
-    {
-        // 単色矩形なので、1x1の白Spriteを拡大して使います。
-        Texture2D texture = new Texture2D(1, 1);
-        texture.SetPixel(0, 0, Color.white);
-        texture.Apply();
-
-        return Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
-    }
-
-    private void SetPanel(int index, float minX, float maxX, float minY, float maxY)
-    {
-        SpriteRenderer panel = panels[index];
-        float width = Mathf.Max(0f, maxX - minX);
-        float height = Mathf.Max(0f, maxY - minY);
-        bool isVisible = width > 0f && height > 0f;
-
-        // 幅または高さが0の場所は表示せず、不要な重なりを避けます。
-        panel.enabled = isVisible;
+        bool isVisible = maxX > minX && maxY > minY;
+        panels[index].enabled = isVisible;
         if (!isVisible)
         {
             return;
         }
 
-        panel.transform.position = new Vector3((minX + maxX) * 0.5f, (minY + maxY) * 0.5f, zPosition);
-        panel.transform.localScale = new Vector3(width, height, 1f);
+        Transform panelTransform = panels[index].transform;
+        Vector3[] vertices = panelVertices[index];
+        vertices[0] = panelTransform.InverseTransformPoint(new Vector3(minX, minY, zPosition));
+        vertices[1] = panelTransform.InverseTransformPoint(new Vector3(maxX, minY, zPosition));
+        vertices[2] = panelTransform.InverseTransformPoint(new Vector3(minX, maxY, zPosition));
+        vertices[3] = panelTransform.InverseTransformPoint(new Vector3(maxX, maxY, zPosition));
+
+        float uMin = Mathf.InverseLerp(cameraBounds.min.x, cameraBounds.max.x, minX);
+        float uMax = Mathf.InverseLerp(cameraBounds.min.x, cameraBounds.max.x, maxX);
+        float vMin = Mathf.InverseLerp(cameraBounds.min.y, cameraBounds.max.y, minY);
+        float vMax = Mathf.InverseLerp(cameraBounds.min.y, cameraBounds.max.y, maxY);
+        Vector2[] uvs = panelUvs[index];
+        uvs[0] = new Vector2(uMin, vMin);
+        uvs[1] = new Vector2(uMax, vMin);
+        uvs[2] = new Vector2(uMin, vMax);
+        uvs[3] = new Vector2(uMax, vMax);
+
+        Mesh mesh = panelMeshes[index];
+        mesh.Clear();
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        mesh.triangles = PanelTriangles;
+        mesh.RecalculateBounds();
     }
 
     private void SetPanelsVisible(bool isVisible)
@@ -122,12 +210,29 @@ public class CameraOutsidePlayerAreaOverlay : MonoBehaviour
             return;
         }
 
-        foreach (SpriteRenderer panel in panels)
+        foreach (MeshRenderer panel in panels)
         {
             if (panel != null)
             {
                 panel.enabled = isVisible;
             }
+        }
+    }
+
+    private static void DestroyGeneratedObject(Object target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        if (Application.isPlaying)
+        {
+            Destroy(target);
+        }
+        else
+        {
+            DestroyImmediate(target);
         }
     }
 }

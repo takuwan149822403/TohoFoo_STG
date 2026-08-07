@@ -1,0 +1,520 @@
+fileFormatVersion: 2
+guid: 023ea24bc0015434da345062860bb515
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 214261168947544818
+    second: Bullet_Destroy_sheet_0
+  - first:
+      213: -395563355698472860
+    second: Bullet_Destroy_sheet_1
+  - first:
+      213: -7467274594326897735
+    second: Bullet_Destroy_sheet_2
+  - first:
+      213: -6743291487735422255
+    second: Bullet_Destroy_sheet_3
+  - first:
+      213: -3410313353776676629
+    second: Bullet_Destroy_sheet_4
+  - first:
+      213: 5097191490835718287
+    second: Bullet_Destroy_sheet_5
+  - first:
+      213: -3342800250559860154
+    second: Bullet_Destroy_sheet_6
+  - first:
+      213: 7939395157229668281
+    second: Bullet_Destroy_sheet_7
+  - first:
+      213: -2049585706270930488
+    second: Bullet_Destroy_sheet_8
+  - first:
+      213: 8756494027149339812
+    second: Bullet_Destroy_sheet_9
+  - first:
+      213: -7652645491521719042
+    second: Bullet_Destroy_sheet_10
+  - first:
+      213: -2439897467043999256
+    second: Bullet_Destroy_sheet_11
+  - first:
+      213: 282398900482924719
+    second: Bullet_Destroy_sheet_12
+  - first:
+      213: 4077709392912554645
+    second: Bullet_Destroy_sheet_13
+  - first:
+      213: 7447834710906689077
+    second: Bullet_Destroy_sheet_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_0
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 689
+        width: 291
+        height: 249
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f24740e56539f200800000000000000
+      internalID: 214261168947544818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_1
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 711
+        width: 281
+        height: 210
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4685e69493da28af0800000000000000
+      internalID: -395563355698472860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_2
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 709
+        width: 259
+        height: 209
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bb98dcd159ee5890800000000000000
+      internalID: -7467274594326897735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 712
+        width: 283
+        height: 204
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d26d909e140b62a0800000000000000
+      internalID: -6743291487735422255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1266
+        y: 714
+        width: 263
+        height: 204
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be0ce57c2122ca0d0800000000000000
+      internalID: -3410313353776676629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_5
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 375
+        width: 266
+        height: 213
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f802863a7acdcb640800000000000000
+      internalID: 5097191490835718287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_6
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 378
+        width: 246
+        height: 195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 642fa4e02ecfb91d0800000000000000
+      internalID: -3342800250559860154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_7
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 391
+        width: 236
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b7812ea4d56e2e60800000000000000
+      internalID: 7939395157229668281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_8
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 380
+        width: 224
+        height: 196
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c9c009c8a86e83e0800000000000000
+      internalID: -2049585706270930488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_9
+      rect:
+        serializedVersion: 2
+        x: 1292
+        y: 397
+        width: 187
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ace01e7ce0558970800000000000000
+      internalID: 8756494027149339812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_10
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 97
+        width: 185
+        height: 164
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef47add88775cc590800000000000000
+      internalID: -7652645491521719042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_11
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 106
+        width: 168
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e1977c4e2eb32ed0800000000000000
+      internalID: -2439897467043999256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_12
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 118
+        width: 176
+        height: 138
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa0ee34cd484be300800000000000000
+      internalID: 282398900482924719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_13
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 117
+        width: 151
+        height: 137
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59a93d5961fe69830800000000000000
+      internalID: 4077709392912554645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bullet_Destroy_sheet_14
+      rect:
+        serializedVersion: 2
+        x: 1311
+        y: 118
+        width: 149
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 536da6195360c5760800000000000000
+      internalID: 7447834710906689077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Bullet_Destroy_sheet_0: 214261168947544818
+      Bullet_Destroy_sheet_1: -395563355698472860
+      Bullet_Destroy_sheet_10: -7652645491521719042
+      Bullet_Destroy_sheet_11: -2439897467043999256
+      Bullet_Destroy_sheet_12: 282398900482924719
+      Bullet_Destroy_sheet_13: 4077709392912554645
+      Bullet_Destroy_sheet_14: 7447834710906689077
+      Bullet_Destroy_sheet_2: -7467274594326897735
+      Bullet_Destroy_sheet_3: -6743291487735422255
+      Bullet_Destroy_sheet_4: -3410313353776676629
+      Bullet_Destroy_sheet_5: 5097191490835718287
+      Bullet_Destroy_sheet_6: -3342800250559860154
+      Bullet_Destroy_sheet_7: 7939395157229668281
+      Bullet_Destroy_sheet_8: -2049585706270930488
+      Bullet_Destroy_sheet_9: 8756494027149339812
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

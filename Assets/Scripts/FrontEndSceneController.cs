@@ -20,6 +20,7 @@ public class FrontEndSceneController : MonoBehaviour
     [Header("Scene Navigation")]
     [SerializeField] private string titleSceneName = "Title";
     [SerializeField] private string playerSelectSceneName = "PlayerSelect";
+    [SerializeField] private string musicLoomSceneName = "MusicLoom";
     [SerializeField] private string gameSceneName = "Stage01";
 
     [Header("Canvas / Font")]
@@ -38,6 +39,8 @@ public class FrontEndSceneController : MonoBehaviour
     [SerializeField, Min(0f)] private float gameStartDelayAfterConfirm = 0.12f;
 
     [Header("Common Visuals")]
+    [SerializeField] private Sprite titleBackground;
+    [SerializeField] private Sprite playerSelectBackground;
     [SerializeField] private Color backgroundColor = new Color(0.035f, 0.025f, 0.055f, 1f);
     [SerializeField] private Color crimsonGlowColor = new Color(0.28f, 0.025f, 0.035f, 0.72f);
     [SerializeField] private float crimsonGlowWidth = 0.54f;
@@ -58,68 +61,32 @@ public class FrontEndSceneController : MonoBehaviour
     };
 
     [Header("Button Style")]
-    [SerializeField] private Vector2 buttonSize = new Vector2(310f, 62f);
-    [SerializeField] private int buttonFontSize = 26;
-    [SerializeField] private Color buttonColor = new Color(0.34f, 0.045f, 0.06f, 0.92f);
     [SerializeField] private Color buttonTextColor = new Color(1f, 0.93f, 0.8f, 1f);
-    [SerializeField] private Color buttonHighlightColor = new Color(1f, 0.72f, 0.45f, 1f);
-    [SerializeField] private Color buttonPressedColor = new Color(0.8f, 0.4f, 0.3f, 1f);
 
     [Header("Title Screen")]
-    [SerializeField] private string titleText = "冥府紅葉奇譚";
-    [SerializeField] private int titleFontSize = 76;
-    [SerializeField] private Color titleColor = new Color(1f, 0.91f, 0.76f, 1f);
-    [SerializeField] private Vector2 titleAnchorMin = new Vector2(0.07f, 0.52f);
-    [SerializeField] private Vector2 titleAnchorMax = new Vector2(0.57f, 0.82f);
-    [SerializeField] private string subtitleText = "AUTUMNAL NETHERWORLD CHRONICLE";
-    [SerializeField] private int subtitleFontSize = 20;
-    [SerializeField] private Color subtitleColor = new Color(1f, 0.66f, 0.35f, 0.9f);
-    [SerializeField] private Vector2 subtitleAnchorMin = new Vector2(0.075f, 0.47f);
-    [SerializeField] private Vector2 subtitleAnchorMax = new Vector2(0.55f, 0.55f);
-    [SerializeField] private string catchCopyText = "紅葉が舞う夜、境界はふたたび開く。";
-    [SerializeField] private int catchCopyFontSize = 24;
-    [SerializeField] private Color catchCopyColor = new Color(0.9f, 0.83f, 0.79f, 0.88f);
-    [SerializeField] private Vector2 catchCopyAnchorMin = new Vector2(0.075f, 0.35f);
-    [SerializeField] private Vector2 catchCopyAnchorMax = new Vector2(0.55f, 0.45f);
-    [SerializeField] private string startButtonText = "GAME START";
-    [SerializeField] private Vector2 startButtonAnchor = new Vector2(0.73f, 0.36f);
-    [SerializeField] private string quitButtonText = "QUIT";
-    [SerializeField] private Vector2 quitButtonAnchor = new Vector2(0.73f, 0.23f);
-    [SerializeField] private string titleGuideText = "ENTER / Z : 決定";
     [SerializeField] private int titleGuideFontSize = 18;
     [SerializeField] private Color titleGuideColor = new Color(1f, 1f, 1f, 0.55f);
+    [SerializeField] private Vector2 titleMenuAnchor = new Vector2(0.79f, 0.36f);
+    [SerializeField] private float titleMenuSpacing = 62f;
+    [SerializeField] private Color titleMenuSelectedColor = new Color(1f, 1f, 1f, 1f);
+    [SerializeField] private Color titleMenuUnselectedColor = new Color(0.82f, 0.82f, 0.88f, 0.42f);
+    [SerializeField] private Color titleMenuLockedColor = new Color(0.92f, 0.08f, 0.08f, 0.7f);
 
     [Header("Player Select Screen")]
-    [SerializeField] private string playerSelectHeading = "PLAYER SELECT";
-    [SerializeField] private int playerSelectHeadingFontSize = 48;
-    [SerializeField] private Color playerSelectHeadingColor = new Color(1f, 0.9f, 0.7f, 1f);
-    [SerializeField] private string playerSelectSubheading = "幻想の森へ踏み入る者を選択してください";
-    [SerializeField] private int playerSelectSubheadingFontSize = 20;
-    [SerializeField] private Color playerSelectSubheadingColor = new Color(0.9f, 0.8f, 0.78f, 0.8f);
     [SerializeField] private Sprite player1Portrait;
     [SerializeField] private Sprite player2Portrait;
-    [SerializeField] private string player1Label = "PLAYER 1";
     [SerializeField] private string player1Name = "紅葉の巫女";
-    [SerializeField] private string player1SelectionText = "紅葉の巫女を選択中　　← → で変更";
-    [SerializeField] private string player2Label = "PLAYER 2";
     [SerializeField] private string player2Name = "冥府の案内鳥";
-    [SerializeField] private string player2SelectionText = "冥府の案内鳥を選択中　　← → で変更";
-    [SerializeField] private Vector2 player1CardAnchor = new Vector2(0.29f, 0.43f);
-    [SerializeField] private Vector2 player2CardAnchor = new Vector2(0.68f, 0.43f);
-    [SerializeField] private Vector2 playerCardSize = new Vector2(370f, 360f);
-    [SerializeField] private float selectedCardScale = 1.04f;
-    [SerializeField] private Color selectedCardColor = new Color(0.62f, 0.12f, 0.09f, 0.96f);
-    [SerializeField] private Color unselectedCardColor = new Color(0.12f, 0.06f, 0.1f, 0.82f);
-    [SerializeField] private Color playerLabelColor = new Color(1f, 0.55f, 0.25f, 0.9f);
+    [SerializeField, TextArea(2, 4)] private string player1Description = "前方集中型。扱いやすい標準性能のプレイヤーです。\nショットとボムの説明は後から編集できます。";
+    [SerializeField, TextArea(2, 4)] private string player2Description = "広範囲型。移動と攻撃範囲に特徴があるプレイヤーです。\nショットとボムの説明は後から編集できます。";
     [SerializeField] private Color playerNameColor = new Color(1f, 0.92f, 0.78f, 1f);
-    [SerializeField] private int playerLabelFontSize = 18;
     [SerializeField] private int playerNameFontSize = 29;
-    [SerializeField] private int selectionGuideFontSize = 20;
-    [SerializeField] private Color selectionGuideColor = new Color(1f, 0.9f, 0.75f, 1f);
-    [SerializeField] private string confirmButtonText = "決定 / START";
-    [SerializeField] private Vector2 confirmButtonAnchor = new Vector2(0.68f, 0.08f);
-    [SerializeField] private string backButtonText = "戻る";
-    [SerializeField] private Vector2 backButtonAnchor = new Vector2(0.29f, 0.08f);
+
+    [Header("Difficulty Select Screen")]
+    [SerializeField] private Color easyDifficultyColor = new Color(0.45f, 0.95f, 0.55f, 1f);
+    [SerializeField] private Color normalDifficultyColor = new Color(0.42f, 0.72f, 1f, 1f);
+    [SerializeField] private Color hardDifficultyColor = new Color(1f, 0.38f, 0.3f, 1f);
+    [SerializeField] private Color lunaticDifficultyColor = new Color(0.8f, 0.42f, 1f, 1f);
 
     private const string SelectedPlayerKey = "SelectedPlayer";
     private static GameObject frontEndAudioRoot;
@@ -128,9 +95,33 @@ public class FrontEndSceneController : MonoBehaviour
     private static AudioListener frontEndAudioListener;
     private Font uiFont;
     private int selectedPlayer;
-    private Image[] playerFrames;
-    private Text selectionGuide;
+    private Image selectedPlayerPortraitImage;
+    private Text selectedPlayerNameText;
+    private Text selectedPlayerDescriptionText;
+    private Text[] titleMenuTexts;
+    private Toggle mobileModeToggle;
+    private int selectedTitleMenuIndex;
     private bool isTransitioning;
+    private bool isDifficultySelectionActive;
+    private int selectedDifficulty;
+    private GameObject difficultyScreenRoot;
+    private GameObject playerScreenRoot;
+    private RectTransform[] difficultyRows;
+    private Text[] difficultyNameTexts;
+    private Text[] difficultyRankTexts;
+    private Text[] difficultyDescriptionTexts;
+    private Image[] difficultyMarkers;
+
+    private static readonly int[] SelectableTitleMenuIndices = { 0, 3, 4 };
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticAudioReferences()
+    {
+        frontEndAudioRoot = null;
+        frontEndBgmSource = null;
+        frontEndSeSource = null;
+        frontEndAudioListener = null;
+    }
 
     private void Awake()
     {
@@ -143,37 +134,110 @@ public class FrontEndSceneController : MonoBehaviour
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null)
-        {
-            return;
-        }
+        Gamepad gamepad = Gamepad.current;
+        bool confirmPressed = (keyboard != null
+                && (keyboard.enterKey.wasPressedThisFrame
+                    || keyboard.zKey.wasPressedThisFrame
+                    || keyboard.spaceKey.wasPressedThisFrame))
+            || (gamepad != null
+                && (gamepad.buttonSouth.wasPressedThisFrame
+                    || gamepad.startButton.wasPressedThisFrame));
+        bool backPressed = (keyboard != null
+                && (keyboard.escapeKey.wasPressedThisFrame || keyboard.xKey.wasPressedThisFrame))
+            || (gamepad != null && gamepad.buttonEast.wasPressedThisFrame);
 
         if (mode == FrontEndMode.Title)
         {
-            if (keyboard.enterKey.wasPressedThisFrame || keyboard.zKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+            bool upPressed = (keyboard != null
+                    && (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame))
+                || (gamepad != null
+                    && (gamepad.dpad.up.wasPressedThisFrame || gamepad.leftStick.up.wasPressedThisFrame));
+            bool downPressed = (keyboard != null
+                    && (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame))
+                || (gamepad != null
+                    && (gamepad.dpad.down.wasPressedThisFrame || gamepad.leftStick.down.wasPressedThisFrame));
+
+            if (upPressed)
             {
-                OpenPlayerSelect();
+                MoveTitleSelection(-1);
+            }
+            else if (downPressed)
+            {
+                MoveTitleSelection(1);
+            }
+
+            if (confirmPressed)
+            {
+                ActivateSelectedTitleMenu();
             }
 
             return;
         }
 
-        if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame)
+        if (isDifficultySelectionActive)
+        {
+            bool upPressed = (keyboard != null
+                    && (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame))
+                || (gamepad != null
+                    && (gamepad.dpad.up.wasPressedThisFrame || gamepad.leftStick.up.wasPressedThisFrame));
+            bool downPressed = (keyboard != null
+                    && (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame))
+                || (gamepad != null
+                    && (gamepad.dpad.down.wasPressedThisFrame || gamepad.leftStick.down.wasPressedThisFrame));
+
+            if (upPressed)
+            {
+                SelectDifficulty(selectedDifficulty - 1, true);
+            }
+            else if (downPressed)
+            {
+                SelectDifficulty(selectedDifficulty + 1, true);
+            }
+
+            if (confirmPressed)
+            {
+                ConfirmDifficulty();
+            }
+            else if (backPressed)
+            {
+                ReturnToTitle();
+            }
+
+            return;
+        }
+
+        bool leftPressed = (keyboard != null
+                && (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame))
+            || (gamepad != null
+                && (gamepad.dpad.left.wasPressedThisFrame || gamepad.leftStick.left.wasPressedThisFrame));
+        bool rightPressed = (keyboard != null
+                && (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame))
+            || (gamepad != null
+                && (gamepad.dpad.right.wasPressedThisFrame || gamepad.leftStick.right.wasPressedThisFrame));
+        bool toggleMobilePressed = (keyboard != null && keyboard.tKey.wasPressedThisFrame)
+            || (gamepad != null && gamepad.rightShoulder.wasPressedThisFrame);
+
+        if (leftPressed)
         {
             SelectPlayer(0, true);
         }
-        else if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame)
+        else if (rightPressed)
         {
             SelectPlayer(1, true);
         }
 
-        if (keyboard.enterKey.wasPressedThisFrame || keyboard.zKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+        if (toggleMobilePressed && mobileModeToggle != null)
+        {
+            mobileModeToggle.isOn = !mobileModeToggle.isOn;
+        }
+
+        if (confirmPressed)
         {
             ConfirmPlayer();
         }
-        else if (keyboard.escapeKey.wasPressedThisFrame || keyboard.xKey.wasPressedThisFrame)
+        else if (backPressed)
         {
-            ReturnToTitle();
+            ShowDifficultySelection(true);
         }
     }
 
@@ -181,12 +245,13 @@ public class FrontEndSceneController : MonoBehaviour
     {
         Canvas canvas = CreateCanvas();
         CreateBackground(canvas.transform);
-        if (showMoon)
+        bool usesBackgroundArtwork = GetCurrentBackgroundSprite() != null;
+        if (!usesBackgroundArtwork && showMoon)
         {
             CreateMoon(canvas.transform);
         }
 
-        if (showMapleDecorations)
+        if (!usesBackgroundArtwork && showMapleDecorations)
         {
             CreateMapleDecoration(canvas.transform);
         }
@@ -197,8 +262,20 @@ public class FrontEndSceneController : MonoBehaviour
         }
         else
         {
-            BuildPlayerSelectScreen(canvas.transform);
+            difficultyScreenRoot = CreateScreenRoot("DifficultySelectScreen", canvas.transform);
+            playerScreenRoot = CreateScreenRoot("PlayerSelectScreen", canvas.transform);
+            BuildDifficultySelectScreen(difficultyScreenRoot.transform);
+            BuildPlayerSelectScreen(playerScreenRoot.transform);
+            ShowDifficultySelection(false);
         }
+    }
+
+    private static GameObject CreateScreenRoot(string objectName, Transform parent)
+    {
+        GameObject root = new GameObject(objectName, typeof(RectTransform));
+        root.transform.SetParent(parent, false);
+        SetStretch(root.GetComponent<RectTransform>());
+        return root;
     }
 
     private Canvas CreateCanvas()
@@ -220,6 +297,17 @@ public class FrontEndSceneController : MonoBehaviour
     {
         Image background = CreateImage("Background", parent, backgroundColor);
         SetStretch(background.rectTransform);
+        Sprite backgroundSprite = GetCurrentBackgroundSprite();
+        if (backgroundSprite != null)
+        {
+            background.sprite = backgroundSprite;
+            background.color = Color.white;
+            background.preserveAspect = true;
+            AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = backgroundSprite.rect.width / Mathf.Max(1f, backgroundSprite.rect.height);
+            return;
+        }
 
         Image redGlow = CreateImage("CrimsonGlow", parent, crimsonGlowColor);
         RectTransform glowRect = redGlow.rectTransform;
@@ -233,6 +321,11 @@ public class FrontEndSceneController : MonoBehaviour
         lineRect.anchorMin = new Vector2(goldRuleAnchorX, 0.08f);
         lineRect.anchorMax = new Vector2(goldRuleAnchorX, 0.92f);
         lineRect.sizeDelta = new Vector2(2f, 0f);
+    }
+
+    private Sprite GetCurrentBackgroundSprite()
+    {
+        return mode == FrontEndMode.Title ? titleBackground : playerSelectBackground;
     }
 
     private void CreateMoon(Transform parent)
@@ -268,84 +361,386 @@ public class FrontEndSceneController : MonoBehaviour
 
     private void BuildTitleScreen(Transform parent)
     {
-        Text japaneseTitle = CreateText("JapaneseTitle", parent, titleText, titleFontSize, FontStyle.Bold, TextAnchor.MiddleLeft);
-        SetRect(japaneseTitle.rectTransform, titleAnchorMin, titleAnchorMax, Vector2.zero, Vector2.zero);
-        japaneseTitle.color = titleColor;
+        string[] labels = { "GAME START", "???", "PRACTICE", "MUSIC LOOM", "EXIT" };
+        titleMenuTexts = new Text[labels.Length];
+        for (int index = 0; index < labels.Length; index++)
+        {
+            Vector2 anchor = titleMenuAnchor;
+            float centerOffset = (labels.Length - 1) * 0.5f;
+            anchor.y += (centerOffset - index) * titleMenuSpacing / referenceResolution.y;
+            bool locked = index == 1 || index == 2;
+            Button button = CreateTitleMenuButton(parent, labels[index], anchor, locked, index);
+            titleMenuTexts[index] = button.GetComponentInChildren<Text>();
+        }
 
-        Text subTitle = CreateText("Subtitle", parent, subtitleText, subtitleFontSize, FontStyle.Normal, TextAnchor.UpperLeft);
-        SetRect(subTitle.rectTransform, subtitleAnchorMin, subtitleAnchorMax, Vector2.zero, Vector2.zero);
-        subTitle.color = subtitleColor;
-
-        Text catchCopy = CreateText("CatchCopy", parent, catchCopyText, catchCopyFontSize, FontStyle.Normal, TextAnchor.UpperLeft);
-        SetRect(catchCopy.rectTransform, catchCopyAnchorMin, catchCopyAnchorMax, Vector2.zero, Vector2.zero);
-        catchCopy.color = catchCopyColor;
-
-        Button startButton = CreateButton("StartButton", parent, startButtonText, startButtonAnchor);
-        startButton.onClick.AddListener(OpenPlayerSelect);
-        Button quitButton = CreateButton("QuitButton", parent, quitButtonText, quitButtonAnchor);
-        quitButton.onClick.AddListener(QuitGame);
-
-        Text guide = CreateText("Guide", parent, titleGuideText, titleGuideFontSize, FontStyle.Normal, TextAnchor.LowerRight);
-        SetRect(guide.rectTransform, new Vector2(0.62f, 0.03f), new Vector2(0.96f, 0.1f), Vector2.zero, Vector2.zero);
+        Text guide = CreateText(
+            "Guide",
+            parent,
+            "↑ ↓ / LEFT STICK : SELECT　　Z / ENTER / A : OK",
+            titleGuideFontSize,
+            FontStyle.Normal,
+            TextAnchor.LowerRight);
+        SetRect(guide.rectTransform, new Vector2(0.45f, 0.025f), new Vector2(0.97f, 0.09f), Vector2.zero, Vector2.zero);
         guide.color = titleGuideColor;
+
+        selectedTitleMenuIndex = 0;
+        RefreshTitleMenuVisuals();
+    }
+
+    private void BuildDifficultySelectScreen(Transform parent)
+    {
+        Image veil = CreateImage("DifficultyVeil", parent, new Color(0.02f, 0.015f, 0.035f, 0.34f));
+        SetStretch(veil.rectTransform);
+
+        Text title = CreateText(
+            "RankSelectTitle",
+            parent,
+            "Rank Select",
+            42,
+            FontStyle.Normal,
+            TextAnchor.MiddleCenter);
+        SetRect(title.rectTransform, new Vector2(0.2f, 0.86f), new Vector2(0.8f, 0.98f), Vector2.zero, Vector2.zero);
+        title.color = new Color(1f, 0.96f, 0.88f, 0.96f);
+
+        Text subtitle = CreateText(
+            "RankSelectSubtitle",
+            parent,
+            "難易度を選択してください",
+            18,
+            FontStyle.Normal,
+            TextAnchor.MiddleCenter);
+        SetRect(subtitle.rectTransform, new Vector2(0.25f, 0.82f), new Vector2(0.75f, 0.88f), Vector2.zero, Vector2.zero);
+        subtitle.color = new Color(1f, 1f, 1f, 0.78f);
+
+        string[] names = { "Easy", "Nomal", "Hard", "Lunatic" };
+        string[] ranks =
+        {
+            "Suica10万級",
+            "フルパワー閉扉級",
+            "都内タワマン85階級",
+            "ちな中学の頃級"
+        };
+        string[] descriptions =
+        {
+            "弾速と弾数を抑えた、初めての方向け",
+            "現在のゲームバランスそのままの標準難度",
+            "Way数と追加弾が増える、上級者向け",
+            "最速・最多の弾幕へ挑む、狂気の難度"
+        };
+
+        difficultyRows = new RectTransform[names.Length];
+        difficultyNameTexts = new Text[names.Length];
+        difficultyRankTexts = new Text[names.Length];
+        difficultyDescriptionTexts = new Text[names.Length];
+        difficultyMarkers = new Image[names.Length];
+
+        for (int index = 0; index < names.Length; index++)
+        {
+            int capturedIndex = index;
+            Image row = CreateImage(
+                $"Difficulty_{names[index]}",
+                parent,
+                new Color(0.02f, 0.015f, 0.045f, 0.32f));
+            RectTransform rowRect = row.rectTransform;
+            rowRect.anchorMin = rowRect.anchorMax = new Vector2(0.5f, 0.5f);
+            rowRect.pivot = new Vector2(0.5f, 0.5f);
+            rowRect.anchoredPosition = new Vector2(-135f + index * 90f, 165f - index * 105f);
+            rowRect.sizeDelta = new Vector2(660f, 90f);
+            difficultyRows[index] = rowRect;
+
+            Button rowButton = row.gameObject.AddComponent<Button>();
+            rowButton.transition = Selectable.Transition.None;
+            rowButton.onClick.AddListener(() => SelectDifficulty(capturedIndex, true));
+            AddPointerSelectSound(rowButton.gameObject);
+
+            EventTrigger trigger = row.gameObject.GetComponent<EventTrigger>();
+            EventTrigger.Entry pointerEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            pointerEntry.callback.AddListener(_ => SelectDifficulty(capturedIndex, false));
+            trigger.triggers.Add(pointerEntry);
+
+            Image marker = CreateImage("SelectionMarker", row.transform, Color.white);
+            RectTransform markerRect = marker.rectTransform;
+            markerRect.anchorMin = new Vector2(0f, 0.16f);
+            markerRect.anchorMax = new Vector2(0f, 0.84f);
+            markerRect.pivot = new Vector2(0f, 0.5f);
+            markerRect.anchoredPosition = new Vector2(10f, 0f);
+            markerRect.sizeDelta = new Vector2(5f, 0f);
+            marker.raycastTarget = false;
+            difficultyMarkers[index] = marker;
+
+            Text nameText = CreateText(
+                "DifficultyName",
+                row.transform,
+                names[index].ToUpperInvariant() + " MODE",
+                24,
+                FontStyle.Bold,
+                TextAnchor.MiddleLeft);
+            SetRect(nameText.rectTransform, new Vector2(0.04f, 0.53f), new Vector2(0.42f, 0.94f), Vector2.zero, Vector2.zero);
+            nameText.raycastTarget = false;
+            difficultyNameTexts[index] = nameText;
+
+            Text rankText = CreateText(
+                "DifficultyRank",
+                row.transform,
+                ranks[index],
+                23,
+                FontStyle.Bold,
+                TextAnchor.MiddleLeft);
+            SetRect(rankText.rectTransform, new Vector2(0.41f, 0.44f), new Vector2(0.97f, 0.94f), Vector2.zero, Vector2.zero);
+            rankText.raycastTarget = false;
+            difficultyRankTexts[index] = rankText;
+
+            Text descriptionText = CreateText(
+                "DifficultyDescription",
+                row.transform,
+                descriptions[index],
+                14,
+                FontStyle.Normal,
+                TextAnchor.MiddleLeft);
+            SetRect(descriptionText.rectTransform, new Vector2(0.04f, 0.04f), new Vector2(0.97f, 0.47f), Vector2.zero, Vector2.zero);
+            descriptionText.raycastTarget = false;
+            difficultyDescriptionTexts[index] = descriptionText;
+        }
+
+        Button confirmButton = CreateTextOnlyButton(
+            "DifficultyConfirmButton",
+            parent,
+            "PLAYER SELECT",
+            new Vector2(0.62f, 0.065f),
+            new Vector2(270f, 58f),
+            24);
+        confirmButton.onClick.AddListener(ConfirmDifficulty);
+
+        Button backButton = CreateTextOnlyButton(
+            "DifficultyBackButton",
+            parent,
+            "BACK",
+            new Vector2(0.38f, 0.065f),
+            new Vector2(190f, 58f),
+            25);
+        backButton.onClick.AddListener(ReturnToTitle);
+
+        selectedDifficulty = Mathf.Clamp(
+            PlayerPrefs.GetInt(
+                GameDifficultyRuntime.SelectedDifficultyKey,
+                (int)GameDifficultyLevel.Normal),
+            (int)GameDifficultyLevel.Easy,
+            (int)GameDifficultyLevel.Lunatic);
+        RefreshDifficultyVisuals();
     }
 
     private void BuildPlayerSelectScreen(Transform parent)
     {
-        Text heading = CreateText("Heading", parent, playerSelectHeading, playerSelectHeadingFontSize, FontStyle.Bold, TextAnchor.MiddleLeft);
-        SetRect(heading.rectTransform, new Vector2(0.07f, 0.83f), new Vector2(0.72f, 0.96f), Vector2.zero, Vector2.zero);
-        heading.color = playerSelectHeadingColor;
+        Image selectionPanel = CreateImage(
+            "SelectionPanel",
+            parent,
+            new Color(0.025f, 0.02f, 0.055f, 0.46f));
+        RectTransform panelRect = selectionPanel.rectTransform;
+        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.25f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.sizeDelta = new Vector2(650f, 320f);
 
-        Text subHeading = CreateText("SubHeading", parent, playerSelectSubheading, playerSelectSubheadingFontSize, FontStyle.Normal, TextAnchor.MiddleLeft);
-        SetRect(subHeading.rectTransform, new Vector2(0.075f, 0.76f), new Vector2(0.72f, 0.84f), Vector2.zero, Vector2.zero);
-        subHeading.color = playerSelectSubheadingColor;
+        selectedPlayerPortraitImage = CreateImage("SelectedPortrait", selectionPanel.transform, Color.white);
+        selectedPlayerPortraitImage.preserveAspect = true;
+        SetRect(
+            selectedPlayerPortraitImage.rectTransform,
+            new Vector2(0.34f, 0.55f),
+            new Vector2(0.66f, 0.96f),
+            Vector2.zero,
+            Vector2.zero);
 
-        playerFrames = new Image[2];
-        CreatePlayerCard(parent, 0, player1CardAnchor, player1Portrait, player1Label, player1Name);
-        CreatePlayerCard(parent, 1, player2CardAnchor, player2Portrait, player2Label, player2Name);
+        Button leftButton = CreateTextOnlyButton(
+            "PreviousPlayer",
+            selectionPanel.transform,
+            "〈",
+            new Vector2(0.14f, 0.56f),
+            new Vector2(120f, 150f),
+            70);
+        leftButton.onClick.AddListener(() => SelectPlayer(0, true));
+        Button rightButton = CreateTextOnlyButton(
+            "NextPlayer",
+            selectionPanel.transform,
+            "〉",
+            new Vector2(0.86f, 0.56f),
+            new Vector2(120f, 150f),
+            70);
+        rightButton.onClick.AddListener(() => SelectPlayer(1, true));
 
-        selectionGuide = CreateText("SelectionGuide", parent, string.Empty, selectionGuideFontSize, FontStyle.Bold, TextAnchor.MiddleCenter);
-        SetRect(selectionGuide.rectTransform, new Vector2(0.22f, 0.12f), new Vector2(0.78f, 0.2f), Vector2.zero, Vector2.zero);
-        selectionGuide.color = selectionGuideColor;
+        selectedPlayerNameText = CreateText(
+            "SelectedPlayerName",
+            selectionPanel.transform,
+            string.Empty,
+            playerNameFontSize,
+            FontStyle.Bold,
+            TextAnchor.MiddleCenter);
+        SetRect(
+            selectedPlayerNameText.rectTransform,
+            new Vector2(0.08f, 0.41f),
+            new Vector2(0.92f, 0.54f),
+            Vector2.zero,
+            Vector2.zero);
+        selectedPlayerNameText.color = playerNameColor;
 
-        Button confirmButton = CreateButton("ConfirmButton", parent, confirmButtonText, confirmButtonAnchor);
+        selectedPlayerDescriptionText = CreateText(
+            "SelectedPlayerDescription",
+            selectionPanel.transform,
+            string.Empty,
+            18,
+            FontStyle.Normal,
+            TextAnchor.UpperCenter);
+        SetRect(
+            selectedPlayerDescriptionText.rectTransform,
+            new Vector2(0.08f, 0.24f),
+            new Vector2(0.92f, 0.39f),
+            Vector2.zero,
+            Vector2.zero);
+        selectedPlayerDescriptionText.color = new Color(1f, 1f, 1f, 0.82f);
+        selectedPlayerDescriptionText.resizeTextForBestFit = true;
+        selectedPlayerDescriptionText.resizeTextMinSize = 14;
+        selectedPlayerDescriptionText.resizeTextMaxSize = 18;
+        selectedPlayerDescriptionText.verticalOverflow = VerticalWrapMode.Truncate;
+
+        Button confirmButton = CreateTextOnlyButton(
+            "ConfirmButton",
+            parent,
+            "GAME START",
+            new Vector2(0.62f, 0.065f),
+            new Vector2(260f, 58f),
+            25);
         confirmButton.onClick.AddListener(ConfirmPlayer);
-        Button backButton = CreateButton("BackButton", parent, backButtonText, backButtonAnchor);
-        backButton.onClick.AddListener(ReturnToTitle);
+        Button backButton = CreateTextOnlyButton(
+            "BackButton",
+            parent,
+            "BACK",
+            new Vector2(0.38f, 0.065f),
+            new Vector2(190f, 58f),
+            25);
+        backButton.onClick.AddListener(() => ShowDifficultySelection(true));
 
+        CreateMobileModeToggle(parent);
         selectedPlayer = Mathf.Clamp(PlayerPrefs.GetInt(SelectedPlayerKey, 0), 0, 1);
         SelectPlayer(selectedPlayer, false);
     }
 
-    private void CreatePlayerCard(Transform parent, int index, Vector2 anchor, Sprite portrait, string playerLabel, string playerName)
+    private void SelectDifficulty(int index, bool playSound)
     {
-        Image frame = CreateImage($"Player{index + 1}Frame", parent, unselectedCardColor);
-        playerFrames[index] = frame;
-        RectTransform frameRect = frame.rectTransform;
-        frameRect.anchorMin = frameRect.anchorMax = anchor;
-        frameRect.sizeDelta = playerCardSize;
+        int difficultyCount = (int)GameDifficultyLevel.Lunatic + 1;
+        int nextDifficulty = (index % difficultyCount + difficultyCount) % difficultyCount;
+        if (playSound && nextDifficulty != selectedDifficulty)
+        {
+            PlayMenuSelectSe();
+        }
 
-        Button cardButton = frame.gameObject.AddComponent<Button>();
-        int capturedIndex = index;
-        cardButton.onClick.AddListener(() => SelectPlayer(capturedIndex, true));
-        AddPointerSelectSound(frame.gameObject);
+        selectedDifficulty = nextDifficulty;
+        RefreshDifficultyVisuals();
+    }
 
-        Image portraitImage = CreateImage("Portrait", frame.transform, Color.white);
-        portraitImage.sprite = portrait;
-        portraitImage.preserveAspect = true;
-        RectTransform portraitRect = portraitImage.rectTransform;
-        portraitRect.anchorMin = new Vector2(0.08f, 0.25f);
-        portraitRect.anchorMax = new Vector2(0.92f, 0.94f);
-        portraitRect.offsetMin = Vector2.zero;
-        portraitRect.offsetMax = Vector2.zero;
+    private void RefreshDifficultyVisuals()
+    {
+        if (difficultyRows == null)
+        {
+            return;
+        }
 
-        Text label = CreateText("PlayerLabel", frame.transform, playerLabel, playerLabelFontSize, FontStyle.Normal, TextAnchor.MiddleCenter);
-        SetRect(label.rectTransform, new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.24f), Vector2.zero, Vector2.zero);
-        label.color = playerLabelColor;
+        for (int index = 0; index < difficultyRows.Length; index++)
+        {
+            bool selected = index == selectedDifficulty;
+            Color difficultyColor = GetDifficultyColor(index);
+            Color subduedColor = difficultyColor;
+            subduedColor.a = 0.34f;
 
-        Text name = CreateText("PlayerName", frame.transform, playerName, playerNameFontSize, FontStyle.Bold, TextAnchor.MiddleCenter);
-        SetRect(name.rectTransform, new Vector2(0.05f, 0.02f), new Vector2(0.95f, 0.14f), Vector2.zero, Vector2.zero);
-        name.color = playerNameColor;
+            if (difficultyRows[index] != null)
+            {
+                difficultyRows[index].localScale = selected ? Vector3.one * 1.045f : Vector3.one;
+                Image rowImage = difficultyRows[index].GetComponent<Image>();
+                if (rowImage != null)
+                {
+                    rowImage.color = selected
+                        ? new Color(difficultyColor.r * 0.18f, difficultyColor.g * 0.18f, difficultyColor.b * 0.18f, 0.8f)
+                        : new Color(0.02f, 0.015f, 0.045f, 0.25f);
+                }
+            }
+
+            if (difficultyMarkers[index] != null)
+            {
+                difficultyMarkers[index].color = selected ? difficultyColor : subduedColor;
+                difficultyMarkers[index].rectTransform.sizeDelta = new Vector2(selected ? 8f : 3f, 0f);
+            }
+
+            if (difficultyNameTexts[index] != null)
+            {
+                difficultyNameTexts[index].color = selected ? difficultyColor : subduedColor;
+            }
+
+            if (difficultyRankTexts[index] != null)
+            {
+                difficultyRankTexts[index].color = selected
+                    ? new Color(1f, 0.96f, 0.86f, 1f)
+                    : new Color(0.82f, 0.82f, 0.84f, 0.34f);
+            }
+
+            if (difficultyDescriptionTexts[index] != null)
+            {
+                difficultyDescriptionTexts[index].color = selected
+                    ? new Color(1f, 1f, 1f, 0.86f)
+                    : new Color(1f, 1f, 1f, 0.24f);
+            }
+        }
+    }
+
+    private Color GetDifficultyColor(int index)
+    {
+        switch ((GameDifficultyLevel)Mathf.Clamp(index, 0, 3))
+        {
+            case GameDifficultyLevel.Easy:
+                return easyDifficultyColor;
+            case GameDifficultyLevel.Hard:
+                return hardDifficultyColor;
+            case GameDifficultyLevel.Lunatic:
+                return lunaticDifficultyColor;
+            default:
+                return normalDifficultyColor;
+        }
+    }
+
+    private void ConfirmDifficulty()
+    {
+        GameDifficultyRuntime.SetSelectedDifficulty((GameDifficultyLevel)selectedDifficulty);
+        PlayMenuConfirmSe();
+        ShowPlayerSelection();
+    }
+
+    private void ShowDifficultySelection(bool playSound)
+    {
+        isDifficultySelectionActive = true;
+        if (difficultyScreenRoot != null)
+        {
+            difficultyScreenRoot.SetActive(true);
+        }
+
+        if (playerScreenRoot != null)
+        {
+            playerScreenRoot.SetActive(false);
+        }
+
+        if (playSound)
+        {
+            PlayMenuConfirmSe();
+        }
+    }
+
+    private void ShowPlayerSelection()
+    {
+        isDifficultySelectionActive = false;
+        if (difficultyScreenRoot != null)
+        {
+            difficultyScreenRoot.SetActive(false);
+        }
+
+        if (playerScreenRoot != null)
+        {
+            playerScreenRoot.SetActive(true);
+        }
     }
 
     private void SelectPlayer(int index, bool playSound)
@@ -357,22 +752,219 @@ public class FrontEndSceneController : MonoBehaviour
         }
 
         selectedPlayer = nextPlayer;
-        if (playerFrames == null)
+        if (selectedPlayerPortraitImage != null)
+        {
+            selectedPlayerPortraitImage.sprite = selectedPlayer == 0 ? player1Portrait : player2Portrait;
+        }
+
+        if (selectedPlayerNameText != null)
+        {
+            selectedPlayerNameText.text = selectedPlayer == 0 ? player1Name : player2Name;
+        }
+
+        if (selectedPlayerDescriptionText != null)
+        {
+            selectedPlayerDescriptionText.text = selectedPlayer == 0
+                ? player1Description
+                : player2Description;
+        }
+    }
+
+    private Button CreateTitleMenuButton(
+        Transform parent,
+        string label,
+        Vector2 anchor,
+        bool locked,
+        int menuIndex)
+    {
+        Button button = CreateTextOnlyButton(
+            "TitleMenu" + menuIndex,
+            parent,
+            label,
+            anchor,
+            new Vector2(390f, 54f),
+            30);
+        button.interactable = !locked;
+        if (locked)
+        {
+            Text labelText = button.GetComponentInChildren<Text>();
+            labelText.color = titleMenuLockedColor;
+            CreateLockCross(button.transform, 1f);
+            CreateLockCross(button.transform, -1f);
+            return button;
+        }
+
+        button.onClick.AddListener(() =>
+        {
+            SetTitleSelection(menuIndex, true);
+            ActivateSelectedTitleMenu();
+        });
+
+        EventTrigger trigger = button.gameObject.GetComponent<EventTrigger>();
+        if (trigger == null)
+        {
+            trigger = button.gameObject.AddComponent<EventTrigger>();
+        }
+
+        EventTrigger.Entry entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+        entry.callback.AddListener(_ => SetTitleSelection(menuIndex, true));
+        trigger.triggers.Add(entry);
+        return button;
+    }
+
+    private void CreateLockCross(Transform parent, float direction)
+    {
+        Image line = CreateImage("LockedCross", parent, new Color(0.95f, 0.02f, 0.02f, 0.88f));
+        RectTransform rect = line.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(300f, 4f);
+        rect.localRotation = Quaternion.Euler(0f, 0f, direction * 8f);
+        line.raycastTarget = false;
+    }
+
+    private void MoveTitleSelection(int direction)
+    {
+        int currentSelectableIndex = System.Array.IndexOf(
+            SelectableTitleMenuIndices,
+            selectedTitleMenuIndex);
+        if (currentSelectableIndex < 0)
+        {
+            currentSelectableIndex = 0;
+        }
+
+        int nextSelectableIndex = (
+            currentSelectableIndex
+            + direction
+            + SelectableTitleMenuIndices.Length)
+            % SelectableTitleMenuIndices.Length;
+        SetTitleSelection(SelectableTitleMenuIndices[nextSelectableIndex], true);
+    }
+
+    private void SetTitleSelection(int menuIndex, bool playSound)
+    {
+        if (menuIndex == 1 || menuIndex == 2)
         {
             return;
         }
 
-        for (int i = 0; i < playerFrames.Length; i++)
+        if (playSound && selectedTitleMenuIndex != menuIndex)
         {
-            bool selected = i == selectedPlayer;
-            playerFrames[i].color = selected ? selectedCardColor : unselectedCardColor;
-            playerFrames[i].rectTransform.localScale = selected ? Vector3.one * selectedCardScale : Vector3.one;
+            PlayMenuSelectSe();
         }
 
-        if (selectionGuide != null)
+        selectedTitleMenuIndex = menuIndex;
+        RefreshTitleMenuVisuals();
+    }
+
+    private void RefreshTitleMenuVisuals()
+    {
+        if (titleMenuTexts == null)
         {
-            selectionGuide.text = selectedPlayer == 0 ? player1SelectionText : player2SelectionText;
+            return;
         }
+
+        for (int index = 0; index < titleMenuTexts.Length; index++)
+        {
+            if (titleMenuTexts[index] == null)
+            {
+                continue;
+            }
+
+            bool locked = index == 1 || index == 2;
+            titleMenuTexts[index].color = locked
+                ? titleMenuLockedColor
+                : (index == selectedTitleMenuIndex
+                    ? titleMenuSelectedColor
+                    : titleMenuUnselectedColor);
+        }
+    }
+
+    private void ActivateSelectedTitleMenu()
+    {
+        switch (selectedTitleMenuIndex)
+        {
+            case 0:
+                OpenPlayerSelect();
+                break;
+            case 3:
+                OpenMusicLoom();
+                break;
+            case 4:
+                QuitGame();
+                break;
+        }
+    }
+
+    private Button CreateTextOnlyButton(
+        string objectName,
+        Transform parent,
+        string label,
+        Vector2 anchor,
+        Vector2 size,
+        int fontSize)
+    {
+        Image hitArea = CreateImage(objectName, parent, new Color(0f, 0f, 0f, 0.001f));
+        RectTransform rect = hitArea.rectTransform;
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+
+        Button button = hitArea.gameObject.AddComponent<Button>();
+        button.transition = Selectable.Transition.None;
+        AddPointerSelectSound(button.gameObject);
+
+        Text text = CreateText("Label", hitArea.transform, label, fontSize, FontStyle.Bold, TextAnchor.MiddleCenter);
+        SetStretch(text.rectTransform);
+        text.color = buttonTextColor;
+        text.raycastTarget = false;
+        return button;
+    }
+
+    private void CreateMobileModeToggle(Transform parent)
+    {
+        GameObject root = new GameObject("MobileModeToggle", typeof(RectTransform));
+        root.transform.SetParent(parent, false);
+        RectTransform rootRect = root.GetComponent<RectTransform>();
+        rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.84f, 0.07f);
+        rootRect.pivot = new Vector2(0.5f, 0.5f);
+        rootRect.sizeDelta = new Vector2(300f, 54f);
+
+        Text label = CreateText(
+            "Label",
+            root.transform,
+            "スマホ・タブレット",
+            18,
+            FontStyle.Bold,
+            TextAnchor.MiddleRight);
+        SetRect(label.rectTransform, new Vector2(0f, 0f), new Vector2(0.72f, 1f), Vector2.zero, Vector2.zero);
+        label.color = new Color(1f, 1f, 1f, 0.85f);
+
+        Image background = CreateImage("Background", root.transform, new Color(1f, 1f, 1f, 0.22f));
+        RectTransform backgroundRect = background.rectTransform;
+        backgroundRect.anchorMin = backgroundRect.anchorMax = new Vector2(0.86f, 0.5f);
+        backgroundRect.pivot = new Vector2(0.5f, 0.5f);
+        backgroundRect.sizeDelta = new Vector2(76f, 36f);
+
+        Image checkmark = CreateImage("Knob", background.transform, new Color(1f, 0.82f, 0.35f, 0.95f));
+        RectTransform checkmarkRect = checkmark.rectTransform;
+        checkmarkRect.anchorMin = new Vector2(0.54f, 0.12f);
+        checkmarkRect.anchorMax = new Vector2(0.94f, 0.88f);
+        checkmarkRect.offsetMin = Vector2.zero;
+        checkmarkRect.offsetMax = Vector2.zero;
+
+        mobileModeToggle = background.gameObject.AddComponent<Toggle>();
+        mobileModeToggle.targetGraphic = background;
+        mobileModeToggle.graphic = checkmark;
+        mobileModeToggle.SetIsOnWithoutNotify(MobileTouchControls.IsEnabled);
+        mobileModeToggle.onValueChanged.AddListener(SetMobileModeEnabled);
+    }
+
+    private void SetMobileModeEnabled(bool enabled)
+    {
+        PlayerPrefs.SetInt(MobileTouchControls.EnabledPlayerPrefsKey, enabled ? 1 : 0);
+        PlayerPrefs.Save();
+        PlayMenuSelectSe();
     }
 
     private void ConfirmPlayer()
@@ -384,6 +976,9 @@ public class FrontEndSceneController : MonoBehaviour
 
         PlayerPrefs.SetInt(SelectedPlayerKey, selectedPlayer);
         PlayerPrefs.Save();
+        StageRunState.ResetForNewRun();
+        DebugStageSessionState.Reset();
+        StageSceneTransitionState.Reset();
         StartCoroutine(LoadGameAfterConfirm());
     }
 
@@ -397,6 +992,18 @@ public class FrontEndSceneController : MonoBehaviour
         isTransitioning = true;
         PlayMenuConfirmSe();
         SceneManager.LoadScene(playerSelectSceneName);
+    }
+
+    private void OpenMusicLoom()
+    {
+        if (isTransitioning)
+        {
+            return;
+        }
+
+        isTransitioning = true;
+        PlayMenuConfirmSe();
+        SceneManager.LoadScene(musicLoomSceneName);
     }
 
     private void ReturnToTitle()
@@ -511,6 +1118,16 @@ public class FrontEndSceneController : MonoBehaviour
 
     private static void StopFrontEndAudio()
     {
+        if (frontEndBgmSource != null)
+        {
+            frontEndBgmSource.Stop();
+        }
+
+        if (frontEndSeSource != null)
+        {
+            frontEndSeSource.Stop();
+        }
+
         if (frontEndAudioListener != null)
         {
             frontEndAudioListener.enabled = false;
@@ -529,10 +1146,23 @@ public class FrontEndSceneController : MonoBehaviour
 
     private void EnsureEventSystem()
     {
-        if (FindAnyObjectByType<EventSystem>() == null)
+        EventSystem eventSystem = FindAnyObjectByType<EventSystem>();
+        if (eventSystem == null)
         {
-            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            GameObject eventSystemObject = new GameObject(
+                "EventSystem",
+                typeof(EventSystem),
+                typeof(InputSystemUIInputModule));
+            eventSystem = eventSystemObject.GetComponent<EventSystem>();
         }
+
+        InputSystemUIInputModule inputModule = eventSystem.GetComponent<InputSystemUIInputModule>();
+        if (inputModule == null)
+        {
+            inputModule = eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+        }
+
+        inputModule.AssignDefaultActions();
     }
 
     private Image CreateImage(string objectName, Transform parent, Color color)
@@ -559,35 +1189,9 @@ public class FrontEndSceneController : MonoBehaviour
         return text;
     }
 
-    private Button CreateButton(string objectName, Transform parent, string label, Vector2 anchor)
-    {
-        Image image = CreateImage(objectName, parent, buttonColor);
-        RectTransform rect = image.rectTransform;
-        rect.anchorMin = rect.anchorMax = anchor;
-        rect.sizeDelta = buttonSize;
-        Button button = image.gameObject.AddComponent<Button>();
-        ColorBlock colors = button.colors;
-        colors.normalColor = Color.white;
-        colors.highlightedColor = buttonHighlightColor;
-        colors.pressedColor = buttonPressedColor;
-        button.colors = colors;
-        AddPointerSelectSound(image.gameObject);
-
-        Text buttonText = CreateText("Label", image.transform, label, buttonFontSize, FontStyle.Bold, TextAnchor.MiddleCenter);
-        SetStretch(buttonText.rectTransform);
-        buttonText.color = buttonTextColor;
-        return button;
-    }
-
     private Font CreateJapaneseFont(int size)
     {
-        Font font = Font.CreateDynamicFontFromOSFont(primaryFontName, size);
-        if (font == null)
-        {
-            font = Font.CreateDynamicFontFromOSFont(fallbackFontName, size);
-        }
-
-        return font != null ? font : Resources.GetBuiltinResource<Font>("Arial.ttf");
+        return JapaneseFontReference.GetDisplay(size);
     }
 
     private Sprite CreateCircleSprite(int size)
